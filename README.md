@@ -194,6 +194,24 @@ Blocos: `CARGA_TOPO`, `CARGA_LATERAL` (vista do lado −Y), `CARGA_FRENTE` (vist
 opcional, `CARGA_TRASEIRA`. Origem = origem da geometria da carga (centro, no solo), +X = frente.
 `cargas/motoniveladora_6rodas_blocos.dxf` (lateral e planta) foi extraído de uma coleção DWG gratuita
 de motoniveladoras ([dwgmodels.com](https://dwgmodels.com/586-road-graders.html)).
+
+## Desenho real do guindaste a partir do catálogo (PDF vetorial)
+
+Os catálogos dos fabricantes costumam trazer o desenho dimensional em vetor. `ferramentas/pdf_para_blocos.py`
+converte esse desenho em blocos DXF em mm, na convenção do `rigplan` (`CHASSI_TOPO`, `CHASSI_LATERAL`,
+`SUPER_TOPO`, `SUPER_LATERAL`; origem no centro de giro, +X = frente). A lança recolhida vai para
+`LANCA_RECOLHIDA_*`, só como referência: no plano a lança é desenhada pelo programa na posição real.
+
+```bash
+python -I ferramentas/pdf_para_blocos.py catalogo.pdf guindastes/sany_stc600s_extracao.json guindastes/sany_stc600s_blocos.dxf
+```
+
+O JSON de extração diz, por vista: página, envelope, escala (tirada das cotas do próprio desenho),
+centro de giro e o retângulo da superestrutura. `guindastes/sany_stc600s_blocos.dxf` saiu do desenho
+"DIMENSION" do catálogo SANY STC600S: escala única de 31,7 mm/pt, conferida pela base 6000 × 7200,
+pelos entre-eixos 1450 + 4200 + 1350 e pela largura de 2730. O `sany_stc600.json` já aponta para ele
+(`"desenho"`). Nos planos em tandem, o chassi e a superestrutura entram como bloco na planta e,
+quando o eixo do guindaste está a até 15° do plano da vista, também na elevação.
 DWG → DXF: conversor libredwg (`@mlightcad/libredwg-web`, Node) ou "Salvar como DXF" no AutoCAD.
 
 ## Deixando os desenhos das máquinas mais precisos

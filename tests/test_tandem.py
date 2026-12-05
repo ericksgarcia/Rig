@@ -101,3 +101,19 @@ def test_bloco_dxf_da_carga_na_planta(tmp_path):
     doc = ezdxf.readfile(os.path.join(tmp_path, "PMC-0014.26-R_folha03.dxf"))
     nomes = {e.dxf.name for e in doc.modelspace().query("INSERT")}
     assert "CARGA_TOPO" in nomes
+    # STC600 com desenho real (vetorizado do catálogo SANY): chassi e superestrutura em bloco
+    assert {"CHASSI_TOPO", "SUPER_TOPO"} <= nomes
+
+
+def test_blocos_stc600s_escala():
+    """Blocos extraídos do catálogo: base de patolas 6000 x 7200 mm e origem no centro de giro."""
+    import ezdxf
+    import numpy as np
+    doc = ezdxf.readfile(os.path.join(os.path.dirname(__file__), "..", "guindastes", "sany_stc600s_blocos.dxf"))
+    from ezdxf import bbox
+    e = bbox.extents(doc.blocks["CHASSI_TOPO"])
+    assert e.extmin.y == pytest.approx(-3850, abs=150) and e.extmax.y == pytest.approx(3850, abs=150)
+    lat = bbox.extents(doc.blocks["CHASSI_LATERAL"])
+    assert lat.extmin.y == pytest.approx(0, abs=80)                     # pneus no solo
+    # chassi: 11 720 mm do para-choque à traseira (2650+1450+4200+1350+2070) + estepe/caixa traseira
+    assert lat.extmax.x == pytest.approx(8270, abs=250) and -3950 < lat.extmin.x < -3450

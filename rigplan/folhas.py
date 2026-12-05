@@ -203,13 +203,14 @@ def vista(f: Folha, sc: Scene, view: View, caixa, titulo, escalas=ESCALAS, extra
     # blocos DXF reais (ex.: carga) no lugar do modelo 3D quando a vista está alinhada
     trocas = []
     for a in getattr(sc, "ancoras", []):
-        esc = B.escolher_bloco_carga(a["bib"], view, a["ex"])
+        esc = B.escolher_bloco_carga(a["bib"], view, a["ex"], prefixo=a.get("prefixo", "CARGA"))
         if esc:
             trocas.append((a, esc))
     if trocas:
-        tirar = {a["layer"] for a, _ in trocas}
+        tirar = {a["layer"] for a, _ in trocas if "faces" not in a}       # por camada (carga)
+        tirar_id = {id(fc) for a, _ in trocas for fc in a.get("faces", ())}  # por face (partes do guindaste)
         sc2 = Scene()
-        sc2.faces = [fc for fc in sc.faces if fc.layer not in tirar]
+        sc2.faces = [fc for fc in sc.faces if fc.layer not in tirar and id(fc) not in tirar_id]
         sc2.wires = list(sc.wires)
         sc = sc2
     itens = hidden_line(render(sc, view))

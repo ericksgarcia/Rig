@@ -1,0 +1,161 @@
+{
+ "_fonte": "SANY STC600S Truck Crane brochure, p. 9 'DIMENSION' (sanyglobal.com). As duas vistas estão alinhadas na página pelo centro de giro (x = 983,4 pt). Escala única 31,7 mm/pt, conferida em 4 cotas: base 6000 (189 pt), entre-eixos 1450+4200+1350 (221 pt), base transversal 7200 e largura 2730.",
+ "cor_lanca": [
+  0.83,
+  0.0,
+  0.06
+ ],
+ "vistas": {
+  "lateral": {
+   "pagina": 5,
+   "retangulo": [
+    640,
+    100,
+    1112,
+    272
+   ],
+   "escala_mm_pt": 31.7,
+   "centro_giro_pt": [
+    983.4,
+    267.3
+   ],
+   "solo_pt": 267.3,
+   "envelope_pt": [
+    [
+     676.0,
+     140.5,
+     1110.0,
+     268.5
+    ]
+   ],
+   "excluir_pt": [
+    [
+     676,
+     243,
+     788.5,
+     272
+    ],
+    [
+     1050,
+     255.5,
+     1100,
+     272
+    ],
+    [
+     1040.8,
+     130,
+     1042.6,
+     166
+    ],
+    [
+     676,
+     140,
+     721.6,
+     204
+    ]
+   ],
+   "super_pt": [
+    945,
+    128,
+    1110,
+    216.5
+   ],
+   "lanca_extra_pt": [
+    [
+     842,
+     183,
+     947,
+     203
+    ],
+    [
+     676,
+     145,
+     700,
+     200
+    ],
+    [
+     676,
+     140,
+     950,
+     163.2
+    ],
+    [
+     676,
+     175.5,
+     845,
+     184
+    ]
+   ],
+   "excluir_angulos": [
+    [
+     13.0,
+     20.0,
+     8
+    ]
+   ]
+  },
+  "topo": {
+   "pagina": 5,
+   "retangulo": [
+    600,
+    375,
+    1130,
+    640
+   ],
+   "escala_mm_pt": 31.7,
+   "centro_giro_pt": [
+    983.4,
+    506.4
+   ],
+   "envelope_pt": [
+    [
+     665,
+     380,
+     1110,
+     632
+    ]
+   ],
+   "excluir_pt": [
+    [
+     860,
+     382,
+     875.5,
+     393
+    ],
+    [
+     892,
+     380,
+     925,
+     389
+    ]
+   ],
+   "super_pt": [
+    968,
+    455,
+    1110,
+    556
+   ],
+   "excluir_angulos": [
+    [
+     25,
+     65,
+     32
+    ]
+   ],
+   "lanca_extra_pt": [
+    [
+     665,
+     455,
+     712,
+     560
+    ],
+    [
+     722,
+     466,
+     935,
+     489
+    ]
+   ]
+  }
+ }
+}

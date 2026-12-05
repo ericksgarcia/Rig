@@ -264,6 +264,14 @@ def cena_mundo(tdm: Tandem, k):
             part.add(info["resto"])
         for prt in info["partes"].values():
             part.add(prt)
+        bib = getattr(res_i, "desenho", (None, {}))[0]
+        if bib is not None:  # desenho real do guindaste nas vistas alinhadas (topo / lateral)
+            gr = math.radians(info["giro"])
+            for pre, nome_p, ex in (("CHASSI", "chassi", (1.0, 0.0, 0.0)),
+                                    ("SUPER", "super", (math.cos(gr), math.sin(gr), 0.0))):
+                if bib.tem(f"{pre}_TOPO") or bib.tem(f"{pre}_LATERAL"):
+                    part.ancoras.append({"bib": bib, "prefixo": pre, "faces": list(info["partes"][nome_p].faces),
+                                         "layer": "GUINDASTE", "p": np.zeros(3), "ex": np.array(ex)})
         g = tdm.gs[i]
         R3 = _rz3(float(g.get("rumo_graus", 0)))
         b = np.array([*g["base"], 0.0])

@@ -17,5 +17,10 @@
       "area_giro": "360°",
       "tabela_csv": "sany_stc600_cp4.6.csv"
     }
-  ]
+  ],
+  "desenho": {
+    "blocos_dxf": "sany_stc600s_blocos.dxf",
+    "unidade": "mm",
+    "_fonte": "Vetorizado do desenho dimensional do catálogo SANY STC600S (p. 9) com ferramentas/pdf_para_blocos.py e guindastes/sany_stc600s_extracao.json"
+  }
 }
