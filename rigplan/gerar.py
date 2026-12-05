@@ -66,6 +66,9 @@ def gerar(cfg_path, outdir, librecad=False):
     logo = cfg["plano"]["empresa"].get("logo")
     if logo and not os.path.isabs(logo):
         logo = os.path.normpath(os.path.join(base_dir, logo))
+    if cfg.get("tandem"):
+        from . import tandem
+        return tandem.gerar(cfg, base_dir, outdir, logo, librecad)
     res = calcular(cfg, base_dir)
     from . import blocos
     res.desenho = blocos.carregar(cfg, base_dir, res.tabela_carga)
@@ -231,7 +234,8 @@ def main(argv=None):
         res = gerar(a.config, a.saida, a.librecad)
     except ValueError as e:
         sys.exit(f"ERRO: {e}")
-    sys.exit(2 if any(c.ok is False for c in res.checks) else 0)
+    checks = [c for r in getattr(res, "res", [res]) for c in r.checks] + list(getattr(res, "checks", []))
+    sys.exit(2 if any(c.ok is False for c in checks) else 0)
 
 
 if __name__ == "__main__":

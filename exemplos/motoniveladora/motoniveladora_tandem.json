@@ -1,0 +1,583 @@
+{
+ "_aviso": "RASCUNHO montado a partir de áudios: dados marcados A CONFIRMAR precisam de verificação antes de assinar.",
+ "plano": {
+  "numero": "PMC-MOTONIV-01",
+  "revisao": "A",
+  "data": "05/12/2026",
+  "validade_meses": 12,
+  "cliente": "A CONFIRMAR",
+  "local": "A CONFIRMAR",
+  "area": "A CONFIRMAR",
+  "descricao": "IÇAMENTO EM TANDEM E CARREGAMENTO DE MOTONIVELADORA (~18 t) EM PRANCHA",
+  "elaborador": {
+   "nome": "A DEFINIR",
+   "cargo": "SUPERVISOR DE RIGGING"
+  },
+  "aprovador": {
+   "nome": "A DEFINIR",
+   "cargo": "ENG. MECÂNICO"
+  },
+  "revisoes": [
+   {
+    "rev": "A",
+    "data": "05/12/2026",
+    "resp": "—",
+    "descricao": "RASCUNHO PARA CONFERÊNCIA"
+   }
+  ],
+  "empresa": {
+   "nome": "Transportes Sarzedo Ltda.",
+   "sigla": "TSL",
+   "endereco": "R. Campos Elíseos, 371, B. Brasília, Sarzedo - MG",
+   "telefone": "Tel.: (+55) 31 3577-9548",
+   "email": "lucas.freitas@tslsolucoes.com.br",
+   "site": "www.transportestsl.com.br",
+   "logo": "../../assets/logo.png"
+  }
+ },
+ "carga": {
+  "descricao": "MOTONIVELADORA (~18 t)",
+  "peso_kg": 18000,
+  "cg": [
+   -0.5,
+   0.0,
+   1.2
+  ],
+  "vento": {
+   "area_projetada_m2": null,
+   "cw": null
+  },
+  "geometria": [
+   {
+    "tipo": "caixa",
+    "dim": [
+     3.2,
+     1.4,
+     1.2
+    ],
+    "pos": [
+     -2.6,
+     0,
+     0.95
+    ]
+   },
+   {
+    "tipo": "caixa",
+    "dim": [
+     0.3,
+     2.2,
+     0.7
+    ],
+    "pos": [
+     -4.25,
+     0,
+     0.6
+    ]
+   },
+   {
+    "tipo": "caixa",
+    "dim": [
+     1.8,
+     1.9,
+     1.7
+    ],
+    "pos": [
+     -0.2,
+     0,
+     1.6
+    ]
+   },
+   {
+    "tipo": "caixa",
+    "dim": [
+     3.3,
+     0.5,
+     0.5
+    ],
+    "pos": [
+     2.35,
+     0,
+     1.55
+    ]
+   },
+   {
+    "tipo": "caixa",
+    "dim": [
+     0.25,
+     2.1,
+     0.25
+    ],
+    "pos": [
+     3.92,
+     0,
+     0.55
+    ]
+   },
+   {
+    "tipo": "caixa",
+    "dim": [
+     0.2,
+     1.8,
+     0.8
+    ],
+    "pos": [
+     4.25,
+     0,
+     0.5
+    ]
+   },
+   {
+    "tipo": "caixa",
+    "dim": [
+     2.5,
+     1.2,
+     0.25
+    ],
+    "pos": [
+     1.25,
+     0,
+     0.75
+    ]
+   },
+   {
+    "tipo": "caixa",
+    "dim": [
+     3.66,
+     0.35,
+     0.62
+    ],
+    "pos": [
+     0.6,
+     0,
+     0.12
+    ],
+    "rot_graus": 40
+   },
+   {
+    "tipo": "caixa",
+    "dim": [
+     1.52,
+     0.25,
+     0.45
+    ],
+    "pos": [
+     -2.2,
+     -0.85,
+     0.45
+    ]
+   },
+   {
+    "tipo": "caixa",
+    "dim": [
+     1.52,
+     0.25,
+     0.45
+    ],
+    "pos": [
+     -2.2,
+     0.85,
+     0.45
+    ]
+   },
+   {
+    "tipo": "cilindro",
+    "eixo": "z",
+    "diametro": 0.15,
+    "comprimento": 0.6,
+    "pos": [
+     -1.6,
+     0.5,
+     2.45
+    ]
+   },
+   {
+    "tipo": "cilindro",
+    "eixo": "y",
+    "diametro": 1.33,
+    "comprimento": 0.37,
+    "pos": [
+     -2.96,
+     -1.05,
+     0.665
+    ]
+   },
+   {
+    "tipo": "cilindro",
+    "eixo": "y",
+    "diametro": 1.33,
+    "comprimento": 0.37,
+    "pos": [
+     -2.96,
+     1.05,
+     0.665
+    ]
+   },
+   {
+    "tipo": "cilindro",
+    "eixo": "y",
+    "diametro": 1.33,
+    "comprimento": 0.37,
+    "pos": [
+     -1.44,
+     -1.05,
+     0.665
+    ]
+   },
+   {
+    "tipo": "cilindro",
+    "eixo": "y",
+    "diametro": 1.33,
+    "comprimento": 0.37,
+    "pos": [
+     -1.44,
+     1.05,
+     0.665
+    ]
+   },
+   {
+    "tipo": "cilindro",
+    "eixo": "y",
+    "diametro": 1.33,
+    "comprimento": 0.37,
+    "pos": [
+     3.92,
+     -1.05,
+     0.665
+    ]
+   },
+   {
+    "tipo": "cilindro",
+    "eixo": "y",
+    "diametro": 1.33,
+    "comprimento": 0.37,
+    "pos": [
+     3.92,
+     1.05,
+     0.665
+    ]
+   }
+  ],
+  "pontos_icamento": [
+   [
+    -4.0,
+    -0.9,
+    1.3
+   ],
+   [
+    -4.0,
+    0.9,
+    1.3
+   ],
+   [
+    3.6,
+    -0.35,
+    2.05
+   ],
+   [
+    3.6,
+    0.35,
+    2.05
+   ]
+  ]
+ },
+ "tandem": {
+  "limite_utilizacao_pct": 75,
+  "cg_incerteza_m": 0.3,
+  "folga_lancas_m": 2.0,
+  "guindastes": [
+   {
+    "id": "A",
+    "nome": "Guindaste A (traseira)",
+    "base": [
+     -10.0,
+     3.0
+    ],
+    "rumo_graus": 90,
+    "pontos": [
+     0,
+     1
+    ],
+    "guindaste": {
+     "modelo": "SANY STC800T5",
+     "capacidade_nominal_t": 80,
+     "base_apoio_m": [
+      7.7,
+      6.3
+     ],
+     "contrapeso_t": 15,
+     "comprimento_lanca_m": 21.9,
+     "acessorio": "N/A",
+     "moitao": {
+      "peso_kg": 595,
+      "capacidade_t": 55,
+      "roldanas": 4
+     },
+     "cabo": {
+      "capacidade_perna_kg": 5000,
+      "passadas": 4
+     },
+     "geometria": {
+      "chassi_x_tras": -4.3,
+      "chassi_x_frente": 9.4,
+      "largura": 2.75,
+      "eixos_x": [
+       7.9,
+       6.3,
+       -1.3,
+       -2.8
+      ],
+      "pe_lanca_z": 3.0,
+      "pe_lanca_x": 1.16,
+      "lanca_retraida_m": 11.5,
+      "lanca_secoes": 5
+     }
+    },
+    "operacao": {
+     "tabela_carga": "../../guindastes/sany_stc800t5.json",
+     "configuracao": "CP15-B7.7x6.3",
+     "folga_min_moitao_m": 1.0
+    },
+    "patolamento": {
+     "material": "DORMENTES",
+     "dormente": {
+      "comprimento_cm": 140,
+      "largura_cm": 20,
+      "altura_cm": 20,
+      "quantidade_por_patola": 4,
+      "orientacao": "x",
+      "fm_mpa": null,
+      "fv_mpa": null
+     },
+     "sapata_diametro_m": 0.6,
+     "metodo_pressao": "auto",
+     "carga_max_patola_kg": 47970,
+     "origem_carga_patola": "informada — valor do PMC-0002.25 (mesmo guindaste/configuração, carga maior); CONFIRMAR",
+     "resistencia_solo_kgcm2": null
+    },
+    "acessorios": {
+     "fornecimento": "TSL",
+     "lingas": {
+      "descricao": "CORRENTE G80 Ø16 mm x 2,0 m",
+      "comprimento_m": 2.0,
+      "quantidade": 4,
+      "capacidade_por_perna_t": 8.0
+     },
+     "n_pernas": 2,
+     "pernas": [
+      {
+       "manilha_t": 8.5
+      },
+      {
+       "manilha_t": 8.5
+      }
+     ],
+     "balancim": {
+      "peso_kg": 350,
+      "capacidade_t": 20,
+      "altura_m": 0.3,
+      "lingas_superiores": {
+       "comprimento_m": 3.0,
+       "capacidade_por_perna_t": 8.0,
+       "descricao": "CORRENTE G80 Ø16 mm x 3,0 m"
+      }
+     },
+     "itens": [
+      {
+       "descricao": "Corrente G80 Ø16 x 2,0 m (inferior)",
+       "quantidade": 2,
+       "peso_kg": 16
+      },
+      {
+       "descricao": "Corrente G80 Ø16 x 3,0 m (superior)",
+       "quantidade": 2,
+       "peso_kg": 22
+      },
+      {
+       "descricao": "Manilha curva 8,5 t",
+       "quantidade": 4,
+       "peso_kg": 3.3
+      }
+     ],
+     "manilhas": {
+      "descricao": "MANILHA CURVA 8,5 t (4 un.)",
+      "capacidade_t": 8.5
+     },
+     "cintas": null,
+     "angulo_max_vertical_graus": 45
+    }
+   },
+   {
+    "id": "B",
+    "nome": "Guindaste B (dianteira)",
+    "base": [
+     9.6,
+     3.0
+    ],
+    "rumo_graus": 90,
+    "pontos": [
+     2,
+     3
+    ],
+    "guindaste": {
+     "modelo": "SANY STC800T5",
+     "capacidade_nominal_t": 80,
+     "base_apoio_m": [
+      7.7,
+      6.3
+     ],
+     "contrapeso_t": 15,
+     "comprimento_lanca_m": 21.9,
+     "acessorio": "N/A",
+     "moitao": {
+      "peso_kg": 595,
+      "capacidade_t": 55,
+      "roldanas": 4
+     },
+     "cabo": {
+      "capacidade_perna_kg": 5000,
+      "passadas": 4
+     },
+     "geometria": {
+      "chassi_x_tras": -4.3,
+      "chassi_x_frente": 9.4,
+      "largura": 2.75,
+      "eixos_x": [
+       7.9,
+       6.3,
+       -1.3,
+       -2.8
+      ],
+      "pe_lanca_z": 3.0,
+      "pe_lanca_x": 1.16,
+      "lanca_retraida_m": 11.5,
+      "lanca_secoes": 5
+     }
+    },
+    "operacao": {
+     "tabela_carga": "../../guindastes/sany_stc800t5.json",
+     "configuracao": "CP15-B7.7x6.3",
+     "folga_min_moitao_m": 1.0
+    },
+    "patolamento": {
+     "material": "DORMENTES",
+     "dormente": {
+      "comprimento_cm": 140,
+      "largura_cm": 20,
+      "altura_cm": 20,
+      "quantidade_por_patola": 4,
+      "orientacao": "x",
+      "fm_mpa": null,
+      "fv_mpa": null
+     },
+     "sapata_diametro_m": 0.6,
+     "metodo_pressao": "auto",
+     "carga_max_patola_kg": 47970,
+     "origem_carga_patola": "informada — valor do PMC-0002.25 (mesmo guindaste/configuração, carga maior); CONFIRMAR",
+     "resistencia_solo_kgcm2": null
+    },
+    "acessorios": {
+     "fornecimento": "TSL",
+     "lingas": {
+      "descricao": "CORRENTE G80 Ø16 mm x 3,0 m",
+      "comprimento_m": 3.0,
+      "quantidade": 2,
+      "capacidade_por_perna_t": 8.0
+     },
+     "n_pernas": 2,
+     "pernas": [
+      {
+       "manilha_t": 8.5
+      },
+      {
+       "manilha_t": 8.5
+      }
+     ],
+     "itens": [
+      {
+       "descricao": "Corrente G80 Ø16 x 3,0 m",
+       "quantidade": 2,
+       "peso_kg": 22
+      },
+      {
+       "descricao": "Manilha curva 8,5 t",
+       "quantidade": 2,
+       "peso_kg": 3.3
+      }
+     ],
+     "manilhas": {
+      "descricao": "MANILHA CURVA 8,5 t (2 un.)",
+      "capacidade_t": 8.5
+     },
+     "cintas": null,
+     "angulo_max_vertical_graus": 45
+    }
+   }
+  ]
+ },
+ "interferencias": {
+  "isolamento_folga_m": 2.0,
+  "folga_obstaculo_m": 1.0,
+  "obstaculos": [],
+  "redes": []
+ },
+ "classificacao": {
+  "limite_critico_pct": 75,
+  "tandem": true
+ },
+ "posicoes": [
+  {
+   "nome": "Retirada do solo",
+   "carga": {
+    "pos": [
+     0,
+     0
+    ],
+    "rot_graus": 0
+   },
+   "apoio": {
+    "tipo": "solo"
+   }
+  },
+  {
+   "nome": "Posicionamento na prancha",
+   "carga": {
+    "pos": [
+     0,
+     -5.5
+    ],
+    "rot_graus": 0
+   },
+   "apoio": {
+    "tipo": "carreta",
+    "altura_prancha_m": 1.0,
+    "comprimento_prancha_m": 12.0,
+    "rot_graus": 0
+   }
+  }
+ ],
+ "consideracoes": {
+  "especificas": [
+   "Peso (18 t) e centro de gravidade da motoniveladora a CONFIRMAR pela plaqueta/manual do fabricante; o plano adota CG a 1,70 m à frente do centro do tandem (≈ 28 % do peso no eixo dianteiro, referência Cat 140) e verifica cada guindaste com o CG deslocado ± 0,30 m.",
+   "Pontos de içamento: usar SOMENTE os olhais/pontos de içamento indicados no manual de operação da máquina. Posições adotadas no desenho a CONFIRMAR.",
+   "Antes do içamento: lâmina e ripper recolhidos e travados, articulação travada (pino de travamento da articulação), freio de estacionamento aplicado, sem combustível em excesso e sem pessoas na máquina.",
+   "Traseira com balancim para manter as correntes na vertical e afastadas do capô; dianteira com 2 pernas de corrente diretas.",
+   "Solo sob as patolas a CONFIRMAR (tipo: aterro, asfalto, mineração…) com laudo ou ensaio; pressão exigida no item 4 de cada guindaste."
+  ],
+  "gerais": [
+   "Toda peça acima de 8 t exige plano de movimentação de carga.",
+   "Içamento em tandem: plano CRÍTICO. Sinaleiro único, movimentos lentos e coordenados, cabos de carga sempre na vertical.",
+   "Vento: suspender a operação acima do vento admissível indicado nas folhas de dados de cada guindaste (anemômetro na ponta da lança).",
+   "É expressamente proibida a permanência de pessoas sob a carga suspensa e dentro da área isolada.",
+   "É proibido o patolamento do guindaste sem a utilização de pranchas, dormentes ou chapas de patolamento.",
+   "É expressamente proibida a utilização de acessórios sem identificação de capacidade, danificados ou improvisados."
+  ],
+  "responsabilidades": [
+   "Os acessórios de içamento e a amarração são de responsabilidade da TSL.",
+   "É de responsabilidade do cliente informar peso, centro de gravidade e pontos de içamento da máquina, e preparar o terreno.",
+   "Qualquer alteração de área, peso, equipamento ou acessórios deve ser comunicada para revisão deste plano."
+  ],
+  "observacoes": [
+   "RASCUNHO (rev. A) gerado a partir de instruções por áudio — conferir os itens marcados A CONFIRMAR antes de assinar."
+  ]
+ }
+}

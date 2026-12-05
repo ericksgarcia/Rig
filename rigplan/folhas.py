@@ -21,7 +21,12 @@ TITULO = "PLANO DE MOVIMENTAÇÃO DE CARGA"
 # ----------------------------------------------------------------------------
 def cena_posicao(cfg, res, pos):
     op = cfg["operacao"]
-    R = float(op["raio_max_m"])
+    R = float(pos.get("raio_m", op["raio_max_m"]))
+    if abs(R - float(op["raio_max_m"])) > 1e-6:  # posição em outro raio: ângulo da lança próprio
+        import copy
+        L = float(cfg["guindaste"]["comprimento_lanca_m"])
+        res = copy.copy(res)
+        res.angulo_lanca = math.degrees(math.acos(max(-1.0, min(1.0, (R - res.pe_lanca_x) / L))))
     giro = float(pos["giro_graus"])
     a = math.radians(giro)
     hook_xy = np.array([R * math.cos(a), R * math.sin(a)])
@@ -64,7 +69,8 @@ def cena_posicao(cfg, res, pos):
     if "moitao" in malhas:
         partes["moitao"] = B.malha_scene(*malhas["moitao"], M.L_ACESS, t=info["hook"])
     from .interferencias import obstaculos_scene
-    sc.add(carga).add(M.amarracao_scene(am, rot, origem))
+    sc.add(carga)
+    partes["amarracao"] = M.amarracao_scene(am, rot, origem)
     verts = {tuple(np.round(p, 4)) for fc in carga.faces for p in fc.pts}
     info.update(hook_z=hook_z, base_z=base_z, pts=pts_w, giro=giro, R=R, partes=partes, resto=sc,
                 obstaculos=obstaculos_scene(cfg),
@@ -222,9 +228,16 @@ def wrap(s, n):
 # ----------------------------------------------------------------------------
 # folha 1 — dados e cálculos
 # ----------------------------------------------------------------------------
+def sufixo(cfg):
+    """No tandem, cada folha por guindaste leva o nome dele no título."""
+    t = cfg.get("_tandem")
+    return f" — {t['nome'].upper()}" if t else ""
+
+
 def folha_dados(cfg, res, folha_n, n_folhas, logo):
     f = Folha()
-    f.moldura(TITULO, cfg, folha_n, n_folhas, titulo_direita="DADOS TÉCNICOS E MEMORIAL DE CÁLCULO", logo=logo)
+    f.moldura(TITULO, cfg, folha_n, n_folhas, titulo_direita="DADOS TÉCNICOS E MEMORIAL" + (sufixo(cfg) or " DE CÁLCULO"),
+              logo=logo)
     g, op, ac, pt, p = cfg["guindaste"], cfg["operacao"], cfg["acessorios"], cfg["patolamento"], cfg["plano"]
     W, H = A3
     xm = W / 2
@@ -254,7 +267,8 @@ def folha_dados(cfg, res, folha_n, n_folhas, logo):
         ["CAPACIDADE NO RAIO MÁXIMO:", fmt(res.capacidade_raio_max, 0), "KG"],
         ["CAPACIDADE NO RAIO MÍNIMO:", fmt(res.capacidade_raio_min, 0), "KG"],
         ["FONTE DA CAPACIDADE:", res.fonte_capacidade, ""],
-        ["PESO DA PEÇA:", fmt(res.peso_peca, 1), "KG"],
+        (["PARCELA DA PEÇA NESTE GUINDASTE:", f"{fmt(res.peso_peca, 1)}  (de {fmt(cfg['carga']['peso_total_peca_kg'], 0)})",
+          "KG"] if cfg.get("_tandem") else ["PESO DA PEÇA:", fmt(res.peso_peca, 1), "KG"]),
         ["PESO MOITÃO + ACESSÓRIOS:", fmt(res.peso_moitao + res.peso_acessorios, 1), "KG"],
         ["PESO TOTAL A SER MOVIMENTADO:", f"{fmt(res.peso_total, 1)}  ({fmt(res.peso_total / 1000, 1)} t)", "KG"],
         ["TAXA DE UTILIZAÇÃO:", fmt(res.utilizacao, 1), "%"],
@@ -282,7 +296,8 @@ def folha_dados(cfg, res, folha_n, n_folhas, logo):
     linhas = []
     for c in res.checks:
         linhas.append([c.item, c.valor, c.limite, status(c.ok)])
-    y = f.tabela(x, y, [74, 46, 50, 28], linhas, titulo="VERIFICAÇÕES", h=4.6, txt_h=1.9,
+    hv = max(2.6, min(4.6, (y - M_IN - 1) / (len(linhas) + 1)))  # cabe na folha mesmo com muitas verificações
+    y = f.tabela(x, y, [74, 46, 50, 28], linhas, titulo="VERIFICAÇÕES", h=hv, txt_h=min(1.9, hv * 0.48),
                  aligns=["L", "C", "C", "C"])
     if y > M_IN + 1:
         f.diagonal(x, M_IN, xm, y)
@@ -464,7 +479,7 @@ def folha_posicao(cfg, res, pos, folha_n, n_folhas, logo, analise=None, base_dir
 # ----------------------------------------------------------------------------
 def folha_detalhes(cfg, res, folha_n, n_folhas, logo):
     f = Folha()
-    f.moldura(TITULO, cfg, folha_n, n_folhas, titulo_direita="DETALHE DE PATOLAMENTO E AMARRAÇÃO", logo=logo)
+    f.moldura(TITULO, cfg, folha_n, n_folhas, titulo_direita="DETALHE DE PATOLAMENTO E AMARRAÇÃO" + sufixo(cfg), logo=logo)
     W, H = A3
     xm = W / 2
     ytop = H - M_IN - 17

@@ -180,7 +180,8 @@ def carga_scene(cfg, origem, rot_deg) -> tuple[Scene, list]:
         if t == "caixa":
             dx, dy, dz = p["dim"]
             cx, cy, z0 = p.get("pos", [0, 0, 0])
-            sc.add(box((cx - dx / 2, cy - dy / 2, z0), (dx, dy, dz), L_CARGA, nseg=2))
+            b = box((-dx / 2, -dy / 2, 0), (dx, dy, dz), L_CARGA, nseg=2)
+            sc.add(b.transformed(rot_z(float(p.get("rot_graus", 0))), (cx, cy, z0)))
         elif t == "cilindro":
             r = p["diametro"] / 2
             c = np.array(p.get("pos", [0, 0, r]), float)

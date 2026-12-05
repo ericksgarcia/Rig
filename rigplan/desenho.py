@@ -222,7 +222,7 @@ class Folha:
         cols = [x0, x0 + 62, x0 + 115, x0 + 160, x1]
         for c in cols[1:-1]:
             self.line((c, y0 + 9), (c, y0 + 18), "MOLDURA")
-        peso_t = float(cfg["carga"]["peso_kg"]) / 1000
+        peso_t = float(cfg["carga"].get("peso_total_peca_kg", cfg["carga"]["peso_kg"])) / 1000
         vals = [f"NÚMERO PLANO: {p['numero']}", f"PESO DA PEÇA: {peso_t:.1f} t".replace(".", ","),
                 f"REVISÃO: {p['revisao']}", f"FOLHA Nº: {folha_n:02d}/{n_folhas:02d}"]
         for i, v in enumerate(vals):

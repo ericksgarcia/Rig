@@ -1,0 +1,74 @@
+import copy
+import json
+import os
+
+import numpy as np
+import pytest
+
+from rigplan.tandem import Tandem
+
+AQUI = os.path.dirname(__file__)
+EX = os.path.join(AQUI, "..", "exemplos", "motoniveladora")
+CFG = os.path.join(EX, "motoniveladora_tandem.json")
+
+
+@pytest.fixture(scope="module")
+def cfg():
+    with open(CFG, encoding="utf-8") as fh:
+        return json.load(fh)
+
+
+@pytest.fixture(scope="module")
+def tdm(cfg):
+    return Tandem(copy.deepcopy(cfg), EX)
+
+
+def test_regra_da_alavanca(tdm):
+    W = tdm.W
+    a, b = tdm.a, tdm.d - tdm.a
+    assert sum(tdm.parcela_nominal) == pytest.approx(W)
+    assert tdm.parcela_nominal[0] == pytest.approx(W * b / tdm.d)
+    assert tdm.parcela_nominal[1] == pytest.approx(W * a / tdm.d)
+
+
+def test_incerteza_cg_aumenta_parcela(tdm):
+    for nom, proj in zip(tdm.parcela_nominal, tdm.parcela_projeto):
+        assert proj > nom
+        # ±δ ao longo do eixo: acréscimo = W·δ/d
+        assert proj - nom == pytest.approx(min(tdm.W, nom + tdm.W * tdm.delta / tdm.d) - nom)
+    assert sum(tdm.parcela_projeto) > tdm.W
+
+
+def test_subconfig_peso_e_raios(tdm):
+    for i, sub in enumerate(tdm.subs):
+        assert sub["carga"]["peso_kg"] == pytest.approx(tdm.parcela_projeto[i], abs=0.1)
+        assert sub["carga"]["peso_total_peca_kg"] == pytest.approx(tdm.W)
+        op = sub["operacao"]
+        assert op["raio_min_m"] <= op["raio_max_m"]
+        assert op["limite_utilizacao_pct"] == tdm.lim
+        for pos in sub["posicoes"]:
+            assert op["raio_min_m"] - 1e-6 <= pos["raio_m"] <= op["raio_max_m"] + 1e-6
+
+
+def test_utilizacao_e_distancia(tdm):
+    for r in tdm.res:
+        assert r.utilizacao <= tdm.lim
+    assert tdm.dist_lancas >= tdm.folga_lancas
+    assert all(c.ok is not False for c in tdm.checks)
+
+
+def test_lancas_proximas_reprovam(cfg):
+    c = copy.deepcopy(cfg)
+    c["tandem"]["folga_lancas_m"] = 50.0
+    t = Tandem(c, EX)
+    assert any(c.ok is False for c in t.checks)
+
+
+def test_gerar_completo(cfg, tmp_path):
+    from rigplan.gerar import gerar
+    t = gerar(CFG, str(tmp_path))
+    dxfs = sorted(p for p in os.listdir(tmp_path) if p.endswith(".dxf"))
+    assert len(dxfs) == 12
+    assert any(p.endswith(".pdf") for p in os.listdir(tmp_path))
+    critico, motivos = t.classificacao
+    assert critico and any("dois ou mais" in m for m in motivos)

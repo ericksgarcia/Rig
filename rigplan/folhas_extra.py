@@ -11,7 +11,7 @@ from . import modelo as M
 from .calc import fmt, status
 from .classificacao import NR18_TOPICOS, PRE_ICAMENTO
 from .desenho import A3, M_IN, Folha
-from .folhas import TITULO, blocos_vista, cena_posicao, cena_sem, vista, wrap
+from .folhas import TITULO, blocos_vista, cena_posicao, cena_sem, sufixo, vista, wrap
 from .geom import Scene, View, render
 
 
@@ -52,7 +52,7 @@ def folha_locacao(cfg, res, analise, posicoes, folha_n, n_folhas, logo, base_dir
         _, inf = cena_posicao(cfg, res, pos)
         infos.append(inf)
         # carga, apoio e acessórios das demais posições (sem repetir o guindaste)
-        sc.add(inf["resto"])
+        sc.add(inf["resto"]).add(inf["partes"]["amarracao"])
     v = View.top()
     iso = analise.isolamento
     ext = []
@@ -161,7 +161,7 @@ def folha_locacao(cfg, res, analise, posicoes, folha_n, n_folhas, logo, base_dir
 # ----------------------------------------------------------------------------
 def folha_alcance(cfg, res, analise, posicoes, folha_n, n_folhas, logo):
     f = Folha()
-    f.moldura(TITULO, cfg, folha_n, n_folhas, titulo_direita="DIAGRAMA DE ALCANCE E TABELA DE CARGA", logo=logo)
+    f.moldura(TITULO, cfg, folha_n, n_folhas, titulo_direita="DIAGRAMA DE ALCANCE E TABELA DE CARGA" + sufixo(cfg), logo=logo)
     W, H = A3
     ytop = H - M_IN - 17
     xr = W - M_IN - 150
@@ -342,7 +342,7 @@ def folha_alcance(cfg, res, analise, posicoes, folha_n, n_folhas, logo):
 # ----------------------------------------------------------------------------
 # classificação e listas de verificação
 # ----------------------------------------------------------------------------
-def folha_checklist(cfg, res, critico, motivos, folha_n, n_folhas, logo):
+def folha_checklist(cfg, res, critico, motivos, folha_n, n_folhas, logo, itens_extra=()):
     f = Folha()
     f.moldura(TITULO, cfg, folha_n, n_folhas, titulo_direita="CLASSIFICAÇÃO E LISTAS DE VERIFICAÇÃO", logo=logo)
     W, H = A3
@@ -381,7 +381,7 @@ def folha_checklist(cfg, res, critico, motivos, folha_n, n_folhas, logo):
 
     # direita: lista pré-içamento
     xr = xm
-    linhas = [[f"{i}", s, "", "", "", ""] for i, s in enumerate(PRE_ICAMENTO, 1)]
+    linhas = [[f"{i}", s, "", "", "", ""] for i, s in enumerate(list(PRE_ICAMENTO) + list(itens_extra), 1)]
     y = f.tabela(xr, ytop, [8, 112, 12, 12, 12, 42], [["Nº", "ITEM", "SIM", "NÃO", "N/A", "OBS."]] + linhas,
                  titulo="LISTA DE VERIFICAÇÃO PRÉ-IÇAMENTO (preencher em campo)", h=6.2, txt_h=1.8,
                  aligns=["C", "L", "C", "C", "C", "L"])

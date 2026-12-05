@@ -52,8 +52,10 @@ Prioridade: **P1** = segurança/cálculo (maior valor), **P2** = desenho, **P3**
 ### 9. Diagrama de alcance — ✅ feito
 - Curva de alcance (range chart) na vista de corte com a posição da carga, e as cotas de altura de içamento/folga.
 
-### 10. Tandem e múltiplas posições
-- Dois guindastes na mesma carga (divisão de peso pelo CG, limite reduzido de utilização), e trajetória posição A → B.
+### 10. Tandem e múltiplas posições — ✅ feito (2 guindastes, cabos verticais, trajetória interpolada)
+- Dois guindastes na mesma carga: regra da alavanca pelo CG, incerteza do CG (±δ), limite reduzido de utilização,
+  raios ao longo da trajetória posição A → B, distância mínima entre lanças. Exemplo: `exemplos/motoniveladora/`.
+- Falta: carga que gira/inclina entre os guindastes (cabos não verticais), 3+ guindastes, carreta como obstáculo.
 
 ## P3 — Produto
 

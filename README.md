@@ -122,6 +122,48 @@ SolidWorks/Inventor/SketchUp etc., mesmas origens, Z para cima) entram em **toda
 inclusive a isométrica, com remoção de linhas ocultas. As seções intermediárias da lança
 telescópica são sempre desenhadas pelo programa.
 
+## Içamento em tandem (dois guindastes)
+
+Com um bloco `tandem` no JSON, a peça é içada por dois guindastes ao mesmo tempo
+(exemplo: `exemplos/motoniveladora/motoniveladora_tandem.json` — motoniveladora ~18 t colocada
+na prancha). Cada guindaste pega um grupo de pontos de içamento; com cabos verticais (gancho
+sobre o centro de cada grupo) a peça é uma viga sobre dois apoios:
+
+- parcela nominal pela regra da alavanca: `W_A = W·b/d`, `W_B = W·a/d`;
+- parcela de projeto com o CG deslocado `±cg_incerteza_m` ao longo do eixo entre ganchos;
+- raio máximo/mínimo de cada guindaste ao longo da trajetória (posições interpoladas);
+- utilização de cada guindaste ≤ `limite_utilizacao_pct` (padrão 75 %);
+- distância mínima entre as lanças ≥ `folga_lancas_m` durante toda a trajetória.
+
+```json
+"tandem": {
+  "limite_utilizacao_pct": 75, "cg_incerteza_m": 0.3, "folga_lancas_m": 2.0,
+  "guindastes": [
+    {"id": "A", "nome": "Guindaste A", "base": [-10, 3], "rumo_graus": 90, "pontos": [0, 1],
+     "guindaste": {...}, "operacao": {...}, "patolamento": {...}, "acessorios": {...}},
+    {"id": "B", ...}
+  ]
+}
+```
+
+`base` é a posição do centro de giro no referencial do local (m), `rumo_graus` é a direção da frente
+do chassi, `pontos` são os índices em `carga.pontos_icamento`. O plano sai com 12 folhas:
+dados de cada guindaste, distribuição de carga, uma folha por posição (planta com os dois
+guindastes, elevação e isométrica), locação, alcance e detalhes de cada guindaste, checklist
+(com itens de tandem) e considerações. O içamento é sempre classificado como **crítico**.
+
+## Deixando os desenhos das máquinas mais precisos
+
+Em ordem de precisão:
+
+1. **Blocos DXF do próprio AutoCAD da empresa** (vista de topo/lateral/frente do guindaste e da carga) —
+   o caminho `guindaste.desenho` (ver acima) usa o desenho real em vez do paramétrico.
+2. **Desenho dimensional do fabricante** (catálogo/manual com cotas): calibrar `guindaste.geometria`
+   (comprimentos do chassi, entre-eixos, patolas, pé da lança, contrapeso).
+3. **Malha 3D (STL/OBJ)** — de fabricante, de biblioteca de blocos, ou gerada a partir de fotos com um
+   modelo imagem→3D (ex.: TRELLIS / Hunyuan3D); entra em todas as vistas com linhas ocultas.
+4. **Geometria paramétrica da carga** (`carga.geometria`) a partir das cotas do catálogo da máquina.
+
 ## Uso
 
 ```bash
