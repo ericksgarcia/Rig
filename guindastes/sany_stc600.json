@@ -1,0 +1,21 @@
+{
+  "modelo": "SANY STC600",
+  "fabricante": "SANY",
+  "capacidade_nominal_t": 60,
+  "situacao": "PARCIAL — contém só o ponto usado no PMC-0014.26; completar com a tabela do manual",
+  "fonte": "PMC-0014.26 rev. 0 (CP 4,6 t: lança 17,3 m / raio 7,0 m = 18,0 t)",
+  "vento_max_ms": 9.9,
+  "configuracoes": [
+    {
+      "id": "CP4.6-B6.0x7.2",
+      "descricao": "Contrapeso 4,6 t, patolas 6,0 x 7,2 m, giro 360°",
+      "contrapeso_t": 4.6,
+      "base_apoio_m": [
+        6.0,
+        7.2
+      ],
+      "area_giro": "360°",
+      "tabela_csv": "sany_stc600_cp4.6.csv"
+    }
+  ]
+}

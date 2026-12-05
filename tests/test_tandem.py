@@ -72,3 +72,22 @@ def test_gerar_completo(cfg, tmp_path):
     assert any(p.endswith(".pdf") for p in os.listdir(tmp_path))
     critico, motivos = t.classificacao
     assert critico and any("dois ou mais" in m for m in motivos)
+
+
+REP = os.path.join(EX, "pmc_0014_26_reproducao.json")
+
+
+def test_reproducao_pmc_0014_26(tmp_path):
+    """Mesmos dados do plano manual PMC-0014.26: resultados têm que bater com o plano da TSL."""
+    from rigplan.gerar import gerar
+    t = gerar(REP, str(tmp_path))
+    r1, r2 = t.res
+    assert t.parcela_nominal[0] == pytest.approx(12600, abs=1)   # 70 % no guindaste traseiro
+    assert r1.utilizacao == pytest.approx(57.4, abs=0.2)          # PMC: 57,4 %
+    assert r2.utilizacao == pytest.approx(34.1, abs=0.2)          # PMC: 34,1 %
+    assert r1.peso_cabo == pytest.approx(11.5 * 1.81 * 4)
+    assert r2.peso_cabo == pytest.approx(58.0)                     # PMC: 58,0 kg
+    assert r1.pressao_solo == pytest.approx(40040 / 11200, abs=0.01)  # PMC: 3,57 kg/cm²
+    assert r2.pressao_solo == pytest.approx(34255 / 11200, abs=0.01)  # PMC: 3,05 kg/cm²
+    dxfs = [p for p in os.listdir(tmp_path) if p.endswith(".dxf")]
+    assert len(dxfs) == 6                                          # padrão compacto = 6 folhas

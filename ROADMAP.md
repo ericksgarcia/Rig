@@ -55,7 +55,9 @@ Prioridade: **P1** = segurança/cálculo (maior valor), **P2** = desenho, **P3**
 ### 10. Tandem e múltiplas posições — ✅ feito (2 guindastes, cabos verticais, trajetória interpolada)
 - Dois guindastes na mesma carga: regra da alavanca pelo CG, incerteza do CG (±δ), limite reduzido de utilização,
   raios ao longo da trajetória posição A → B, distância mínima entre lanças. Exemplo: `exemplos/motoniveladora/`.
-- Falta: carga que gira/inclina entre os guindastes (cabos não verticais), 3+ guindastes, carreta como obstáculo.
+- Conferido contra o plano manual PMC-0014.26 (mesmos números; ver README, "Padrão TSL").
+- Falta: carga que gira/inclina entre os guindastes (cabos não verticais), 3+ guindastes, carreta como obstáculo,
+  blocos DXF reais do STC600 e da motoniveladora.
 
 ## P3 — Produto
 

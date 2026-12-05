@@ -2,17 +2,31 @@
   "modelo": "SANY STC800T5",
   "fabricante": "SANY",
   "capacidade_nominal_t": 80,
-  "situacao": "PARCIAL — contém só o ponto usado no PMC-0002.25; completar com a tabela do manual",
-  "fonte": "PMC-0002.25 rev. 0 (lança 21,9 m / raio 11,0 m = 19,0 t)",
+  "situacao": "PARCIAL — contém só os pontos usados nos PMC-0002.25 e PMC-0014.26; completar com a tabela do manual",
+  "fonte": "PMC-0002.25 rev. 0 (CP 15 t: lança 21,9 m / raio 11,0 m = 19,0 t); PMC-0014.26 rev. 0 (CP 3 t: lança 21,9 m / raio 8,0 m = 23,5 t)",
   "vento_max_ms": 9.9,
   "configuracoes": [
     {
       "id": "CP15-B7.7x6.3",
       "descricao": "Contrapeso 15 t, patolas 7,7 x 6,3 m, giro 360°",
       "contrapeso_t": 15,
-      "base_apoio_m": [7.7, 6.3],
+      "base_apoio_m": [
+        7.7,
+        6.3
+      ],
       "area_giro": "360°",
       "tabela_csv": "sany_stc800t5_cp15.csv"
+    },
+    {
+      "id": "CP3-B7.7x6.3",
+      "descricao": "Contrapeso 3 t, patolas 7,7 x 6,3 m, giro 360°",
+      "contrapeso_t": 3,
+      "base_apoio_m": [
+        7.7,
+        6.3
+      ],
+      "area_giro": "360°",
+      "tabela_csv": "sany_stc800t5_cp3.csv"
     }
   ]
 }

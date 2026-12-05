@@ -391,8 +391,14 @@ def folha_posicao(tdm: Tandem, k, folha_n, n_folhas, logo, analises=None):
     for inf in infos:
         circ.add(circulo_raio(inf["R"]).transformed(np.eye(3), inf["base"]))
     caixa = (M_IN, ymid, xm, ytop)
-    T, kk, _ = vista(f, sc, v, caixa, "VISTA DE TOPO", extra_ext=render(circ, v),
+    from .interferencias import obstaculos_scene
+    T, kk, _ = vista(f, Scene().add(sc).add(obstaculos_scene(cfg)), v, caixa, "VISTA DE TOPO",
+                     extra_ext=render(circ, v),
                      fundo=lambda T, k_: LC.desenha_fundo(f, cfg, tdm.base_dir, T, k_, caixa))
+    for o in (cfg.get("interferencias") or {}).get("obstaculos", []):
+        po = T(o["pos"][:2])
+        if caixa[0] + 10 < po[0] < caixa[2] - 10 and caixa[1] + 5 < po[1] < caixa[3] - 10:
+            f.text(o["nome"].upper(), po[0], po[1] + 2.5, h=2.0, align="C")
     for i, inf in enumerate(infos):
         c = T(inf["base"][:2])
         hk = T(inf["hook"][:2])
@@ -523,6 +529,28 @@ def folha_locacao(tdm: Tandem, analises, folha_n, n_folhas, logo):
 
 
 # ============================================================================ geração
+def folha_detalhes_tandem(tdm: Tandem, folha_n, n_folhas, logo):
+    """Patolamento e amarração dos dois guindastes numa folha só (padrão PMC TSL)."""
+    from .desenho import A3, M_IN, Folha
+    from .folhas import TITULO, _det_amarracao, _det_patola
+
+    f = Folha()
+    f.moldura(TITULO, tdm.cfg, folha_n, n_folhas, titulo_direita="DETALHE DE PATOLAMENTO E AMARRAÇÃO", logo=logo)
+    W, H = A3
+    xm = W / 2
+    ytop = H - M_IN - 17
+    ymid = (ytop + M_IN) / 2 + 4
+    f.line((M_IN, ymid), (W - M_IN, ymid), "MOLDURA")
+    f.line((xm, M_IN + 18), (xm, ytop), "MOLDURA")
+    caixas = [(ymid, ytop, ymid, ytop), (M_IN, ymid, M_IN + 18, ymid)]
+    for i in range(2):
+        nome = tdm.gs[i].get("nome", f"Guindaste {tdm.gs[i]['id']}").upper()
+        yl0, yl1, yr0, yr1 = caixas[i]
+        _det_patola(f, tdm.subs[i], tdm.res[i], M_IN, yl0, xm, yl1, f"{nome} — PATOLA")
+        _det_amarracao(f, tdm.subs[i], tdm.res[i], xm, yr0, W - M_IN, yr1, f"{nome} — AMARRAÇÃO")
+    return f
+
+
 def gerar(cfg, base_dir, outdir, logo, librecad=False):
     import os
 
@@ -562,9 +590,14 @@ def gerar(cfg, base_dir, outdir, logo, librecad=False):
             if m not in motivos:
                 motivos.append(m)
 
-    n = 2 + 1 + len(tdm.posicoes) + 1 + 2 + 2 + 2
+    compacto = str(tdm.t.get("folhas", "compacto")).lower() == "compacto"
+    if compacto:  # padrão PMC TSL: dados × 2, posições, detalhes, considerações
+        n = 2 + len(tdm.posicoes) + 1 + 1
+    else:
+        n = 2 + 1 + len(tdm.posicoes) + 1 + 2 + 2 + 2
     sheets = []
     k = 0
+    iso = None
 
     def nx():
         nonlocal k
@@ -572,17 +605,21 @@ def gerar(cfg, base_dir, outdir, logo, librecad=False):
         return k
     for i in range(2):
         sheets.append(F.folha_dados(tdm.subs[i], tdm.res[i], nx(), n, logo))
-    sheets.append(folha_distribuicao(tdm, nx(), n, logo))
+    if not compacto:
+        sheets.append(folha_distribuicao(tdm, nx(), n, logo))
     for j in range(len(tdm.posicoes)):
         sheets.append(folha_posicao(tdm, j, nx(), n, logo, analises))
-    fl, iso = folha_locacao(tdm, analises, nx(), n, logo)
-    sheets.append(fl)
-    for i in range(2):
-        sheets.append(FX.folha_alcance(tdm.subs[i], tdm.res[i], analises[i], tdm.subs[i]["posicoes"], nx(), n, logo))
-    for i in range(2):
-        sheets.append(F.folha_detalhes(tdm.subs[i], tdm.res[i], nx(), n, logo))
     pior = max(tdm.res, key=lambda r: r.utilizacao)
-    sheets.append(FX.folha_checklist(cfg, pior, crit, motivos, nx(), n, logo, itens_extra=ITENS_TANDEM))
+    if compacto:
+        sheets.append(folha_detalhes_tandem(tdm, nx(), n, logo))
+    else:
+        fl, iso = folha_locacao(tdm, analises, nx(), n, logo)
+        sheets.append(fl)
+        for i in range(2):
+            sheets.append(FX.folha_alcance(tdm.subs[i], tdm.res[i], analises[i], tdm.subs[i]["posicoes"], nx(), n, logo))
+        for i in range(2):
+            sheets.append(F.folha_detalhes(tdm.subs[i], tdm.res[i], nx(), n, logo))
+        sheets.append(FX.folha_checklist(cfg, pior, crit, motivos, nx(), n, logo, itens_extra=ITENS_TANDEM))
     sheets.append(F.folha_consideracoes(cfg, pior, nx(), n, logo))
 
     os.makedirs(outdir, exist_ok=True)

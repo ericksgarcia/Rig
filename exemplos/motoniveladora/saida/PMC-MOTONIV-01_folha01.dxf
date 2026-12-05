@@ -489,7 +489,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461380.582962963
+2461380.5925462963
   9
 $TDUCREATE
  40
@@ -497,7 +497,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461380.583125
+2461380.5927083334
   9
 $TDUUPDATE
  40
@@ -549,7 +549,7 @@ $SPLINESEGS
   9
 $HANDSEED
   5
-2C9
+2CB
   9
 $SURFTAB1
  70
@@ -929,11 +929,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{029EAD3A-4F8E-4707-833D-CE0DC257FC31}
+{AA7A7E91-90A0-4B86-9A00-433D7866736D}
   9
 $VERSIONGUID
   2
-{351FEE6A-99B4-4DA4-B988-532F38413518}
+{B95EC534-2A40-4AFA-99A2-1D3AE1B7F686}
   9
 $EXTNAMES
 290
@@ -1371,9 +1371,9 @@ ISM
   0
 CLASS
   1
-ACDBPLACEHOLDER
+LAYOUT
   2
-AcDbPlaceHolder
+AcDbLayout
   3
 ObjectDBX Classes
  90
@@ -1387,9 +1387,9 @@ ObjectDBX Classes
   0
 CLASS
   1
-LAYOUT
+ACDBPLACEHOLDER
   2
-AcDbLayout
+AcDbPlaceHolder
   3
 ObjectDBX Classes
  90
@@ -3665,7 +3665,7 @@ ACAD
   0
 APPID
   5
-2C6
+2C8
 330
 3
 100
@@ -3679,7 +3679,7 @@ HATCHBACKGROUNDCOLOR
   0
 APPID
   5
-2C7
+2C9
 330
 3
 100
@@ -11699,7 +11699,7 @@ AcDbText
  40
 2.1
   1
-PESO MOITÃO + ACESSÓRIOS:
+PESO MOITÃO + CABO + ACESSÓRIOS:
   7
 PLANO
  11
@@ -12257,7 +12257,7 @@ AcDbText
  40
 2.1
   1
-MARGEM DE CAPACIDADE:
+FATOR DE SEGURANÇA (MARGEM):
   7
 PLANO
  11
@@ -20247,7 +20247,7 @@ AcDbText
  40
 1.9
   1
-Peso total = peça + moitão + acessórios (c/ balancim) = 10.421,1 + 595,0 + 439,2 = 11.455,3 kg
+Peso total = peça + moitão + cabo + acessórios (c/ balancim) = 10.421,1 + 595,0 + 0,0 + 439,2 = 11.455,3
   7
 PLANO
  11
@@ -20281,7 +20281,7 @@ AcDbText
  40
 1.9
   1
-Capacidade (tabela) a 10,41 m = 19.000 kg — SANY STC800T5 [CP15-B7.7x6.3]: lança 21,9 m, raio 11 m
+kg
   7
 PLANO
  11
@@ -20315,7 +20315,7 @@ AcDbText
  40
 1.9
   1
-(próximo maior que 10,41 m)
+Capacidade (tabela) a 10,41 m = 19.000 kg — SANY STC800T5 [CP15-B7.7x6.3]: lança 21,9 m, raio 11 m
   7
 PLANO
  11
@@ -20349,7 +20349,7 @@ AcDbText
  40
 1.9
   1
-Capacidade (tabela) a 6,70 m = 19.000 kg — SANY STC800T5 [CP15-B7.7x6.3]: lança 21,9 m, raio 11 m
+(próximo maior que 10,41 m)
   7
 PLANO
  11
@@ -20383,7 +20383,7 @@ AcDbText
  40
 1.9
   1
-(próximo maior que 6,7 m)
+Capacidade (tabela) a 6,70 m = 19.000 kg — SANY STC800T5 [CP15-B7.7x6.3]: lança 21,9 m, raio 11 m
   7
 PLANO
  11
@@ -20417,7 +20417,7 @@ AcDbText
  40
 1.9
   1
-Tabela de carga: PARCIAL — contém só o ponto usado no PMC-0002.25; completar com a tabela do manual
+(próximo maior que 6,7 m)
   7
 PLANO
  11
@@ -20451,7 +20451,7 @@ AcDbText
  40
 1.9
   1
-Utilização = 11.455,3 / 19.000 = 60,3 %  (limite 75 %)
+Tabela de carga: PARCIAL — contém só os pontos usados nos PMC-0002.25 e PMC-0014.26; completar com a
   7
 PLANO
  11
@@ -20485,7 +20485,7 @@ AcDbText
  40
 1.9
   1
-Ângulo da lança = acos((R − x_pé)/L) = acos((10,41 − 1,16)/21,9) = 65,0°
+tabela do manual
   7
 PLANO
  11
@@ -20519,7 +20519,7 @@ AcDbText
  40
 1.9
   1
-Cabo: 4 passadas × 5.000 kg = 20.000 kg
+Utilização = 11.455,3 / 19.000 = 60,3 %  (limite 75 %)
   7
 PLANO
  11
@@ -20553,7 +20553,7 @@ AcDbText
  40
 1.9
   1
-Balancim 1,80 m (350 kg): pernas inferiores verticais, carga dividida pela posição do CG; lingas
+Ângulo da lança = acos((R − x_pé)/L) = acos((10,41 − 1,16)/21,9) = 65,0°
   7
 PLANO
  11
@@ -20587,7 +20587,7 @@ AcDbText
  40
 1.9
   1
-superiores a 17,5° da vertical
+Cabo: 4 passadas × 5.000 kg = 20.000 kg
   7
 PLANO
  11
@@ -20621,7 +20621,7 @@ AcDbText
  40
 1.9
   1
-Perna 1: β = 0,0°, comprimento 2,00 m (nominal 2,00), T = 5.211 kg
+Balancim 1,80 m (350 kg): pernas inferiores verticais, carga dividida pela posição do CG; lingas
   7
 PLANO
  11
@@ -20655,7 +20655,7 @@ AcDbText
  40
 1.9
   1
-Perna 2: β = 0,0°, comprimento 2,00 m (nominal 2,00), T = 5.211 kg
+superiores a 17,5° da vertical
   7
 PLANO
  11
@@ -20689,7 +20689,7 @@ AcDbText
  40
 1.9
   1
-Perna 3 (sup.): β = 17,5°, comprimento 3,00 m (nominal 3,00), T = 5.646 kg
+Perna 1: β = 0,0°, comprimento 2,00 m (nominal 2,00), T = 5.211 kg
   7
 PLANO
  11
@@ -20723,7 +20723,7 @@ AcDbText
  40
 1.9
   1
-Perna 4 (sup.): β = 17,5°, comprimento 3,00 m (nominal 3,00), T = 5.646 kg
+Perna 2: β = 0,0°, comprimento 2,00 m (nominal 2,00), T = 5.211 kg
   7
 PLANO
  11
@@ -20757,7 +20757,7 @@ AcDbText
  40
 1.9
   1
-Carga máx. por patola = 47.970 kg (informada — valor do PMC-0002.25 (mesmo guindaste/configuração, carga
+Perna 3 (sup.): β = 17,5°, comprimento 3,00 m (nominal 3,00), T = 5.646 kg
   7
 PLANO
  11
@@ -20791,7 +20791,7 @@ AcDbText
  40
 1.9
   1
-maior); CONFIRMAR); sapata Ø 0,60 m
+Perna 4 (sup.): β = 17,5°, comprimento 3,00 m (nominal 3,00), T = 5.646 kg
   7
 PLANO
  11
@@ -20825,7 +20825,7 @@ AcDbText
  40
 1.9
   1
-Camada 1 (4 dormentes 140 x 20 x 20 cm): σ = 5,04 MPa, τ = 1,26 MPa — sem tensões admissíveis (fm, fv):
+Carga máx. por patola = 47.970 kg (informada — valor do PMC-0002.25 (mesmo guindaste/configuração, carga
   7
 PLANO
  11
@@ -20859,7 +20859,7 @@ AcDbText
  40
 1.9
   1
-não verificada; área adotada 1,00 x 0,80 m (espraiamento 45°)
+maior); CONFIRMAR); sapata Ø 0,60 m
   7
 PLANO
  11
@@ -20893,7 +20893,7 @@ AcDbText
  40
 1.9
   1
-Pressão no solo = 47.970 / 8.000 cm² = 6,00 kg/cm²  (área total dos dormentes daria 4,28)
+Camada 1 (4 dormentes 140 x 20 x 20 cm): σ = 5,04 MPa, τ = 1,26 MPa — sem tensões admissíveis (fm, fv):
   7
 PLANO
  11
@@ -20927,7 +20927,7 @@ AcDbText
  40
 1.9
   1
-Vento: A_p = 10,24 m² (informada); c_w = 2,40 (NÃO informado — adotado valor conservador); A_w = 24,58 m²
+não verificada; área adotada 1,00 x 0,80 m (espraiamento 45°)
   7
 PLANO
  11
@@ -20961,7 +20961,7 @@ AcDbText
  40
 1.9
   1
-A_w / m_H = 24,58 / 11,46 t = 2,15 m²/t (tabela admite até 1,2 m²/t)
+Pressão no solo = 47.970 / 8.000 cm² = 6,00 kg/cm²  (área total dos dormentes daria 4,28)
   7
 PLANO
  11
@@ -20995,7 +20995,7 @@ AcDbText
  40
 1.9
   1
-v_adm = v_tab · √(1,2 · m_H / A_w) = 9,9 · √(1,2 · 11,46 / 24,58) = 7,4 m/s (rajada 3 s na ponta da
+Vento: A_p = 10,24 m² (informada); c_w = 2,40 (NÃO informado — adotado valor conservador); A_w = 24,58 m²
   7
 PLANO
  11
@@ -21029,7 +21029,7 @@ AcDbText
  40
 1.9
   1
-lança)
+A_w / m_H = 24,58 / 11,46 t = 2,15 m²/t (tabela admite até 1,2 m²/t)
   7
 PLANO
  11
@@ -21057,7 +21057,75 @@ AcDbText
  10
 212.0
  20
-131.39999999999992
+132.39999999999992
+ 30
+0.0
+ 40
+1.9
+  1
+v_adm = v_tab · √(1,2 · m_H / A_w) = 9,9 · √(1,2 · 11,46 / 24,58) = 7,4 m/s (rajada 3 s na ponta da
+  7
+PLANO
+ 11
+212.0
+ 21
+132.39999999999992
+ 31
+0.0
+100
+AcDbText
+ 73
+2
+  0
+TEXT
+  5
+28E
+330
+17
+100
+AcDbEntity
+  8
+TEXTO
+100
+AcDbText
+ 10
+212.0
+ 20
+128.99999999999991
+ 30
+0.0
+ 40
+1.9
+  1
+lança)
+  7
+PLANO
+ 11
+212.0
+ 21
+128.99999999999991
+ 31
+0.0
+100
+AcDbText
+ 73
+2
+  0
+TEXT
+  5
+28F
+330
+17
+100
+AcDbEntity
+  8
+TEXTO
+100
+AcDbText
+ 10
+212.0
+ 20
+124.59999999999991
  30
 0.0
  40
@@ -21069,7 +21137,7 @@ PLANO
  11
 212.0
  21
-131.39999999999992
+124.59999999999991
  31
 0.0
 100
@@ -21079,7 +21147,7 @@ AcDbText
   0
 LWPOLYLINE
   5
-28E
+290
 330
 17
 100
@@ -21111,7 +21179,7 @@ AcDbPolyline
   0
 TEXT
   5
-28F
+291
 330
 17
 100
@@ -21145,7 +21213,7 @@ AcDbText
   0
 TEXT
   5
-290
+292
 330
 17
 100
@@ -21179,7 +21247,7 @@ AcDbText
   0
 LINE
   5
-291
+293
 330
 17
 100
@@ -21203,7 +21271,7 @@ AcDbLine
   0
 TEXT
   5
-292
+294
 330
 17
 100
@@ -21237,7 +21305,7 @@ AcDbText
   0
 TEXT
   5
-293
+295
 330
 17
 100
@@ -21271,7 +21339,7 @@ AcDbText
   0
 LWPOLYLINE
   5
-294
+296
 330
 17
 100
@@ -21303,7 +21371,7 @@ AcDbPolyline
   0
 TEXT
   5
-295
+297
 330
 17
 100
@@ -21337,7 +21405,7 @@ AcDbText
   0
 TEXT
   5
-296
+298
 330
 17
 100
@@ -21371,7 +21439,7 @@ AcDbText
   0
 LWPOLYLINE
   5
-297
+299
 330
 17
 100
@@ -21403,7 +21471,7 @@ AcDbPolyline
   0
 TEXT
   5
-298
+29A
 330
 17
 100
@@ -21437,7 +21505,7 @@ AcDbText
   0
 TEXT
   5
-299
+29B
 330
 17
 100
@@ -21471,7 +21539,7 @@ AcDbText
   0
 LWPOLYLINE
   5
-29A
+29C
 330
 17
 100
@@ -21503,7 +21571,7 @@ AcDbPolyline
   0
 TEXT
   5
-29B
+29D
 330
 17
 100
@@ -21537,7 +21605,7 @@ AcDbText
   0
 TEXT
   5
-29C
+29E
 330
 17
 100
@@ -21571,7 +21639,7 @@ AcDbText
   0
 LWPOLYLINE
   5
-29D
+29F
 330
 17
 100
@@ -21603,7 +21671,7 @@ AcDbPolyline
   0
 TEXT
   5
-29E
+2A0
 330
 17
 100
@@ -21637,7 +21705,7 @@ AcDbText
   0
 TEXT
   5
-29F
+2A1
 330
 17
 100
@@ -21671,7 +21739,7 @@ AcDbText
   0
 LWPOLYLINE
   5
-2A0
+2A2
 330
 17
 100
@@ -21703,55 +21771,55 @@ AcDbPolyline
   0
 LINE
   5
-2A1
-330
-17
-100
-AcDbEntity
-  8
-TABELA
-100
-AcDbLine
- 10
-272.0
- 20
-60.0
- 30
-0.0
- 11
-272.0
- 21
-70.0
- 31
-0.0
-  0
-LINE
-  5
-2A2
-330
-17
-100
-AcDbEntity
-  8
-TABELA
-100
-AcDbLine
- 10
-310.0
- 20
-60.0
- 30
-0.0
- 11
-310.0
- 21
-70.0
- 31
-0.0
-  0
-LINE
-  5
 2A3
+330
+17
+100
+AcDbEntity
+  8
+TABELA
+100
+AcDbLine
+ 10
+272.0
+ 20
+60.0
+ 30
+0.0
+ 11
+272.0
+ 21
+70.0
+ 31
+0.0
+  0
+LINE
+  5
+2A4
+330
+17
+100
+AcDbEntity
+  8
+TABELA
+100
+AcDbLine
+ 10
+310.0
+ 20
+60.0
+ 30
+0.0
+ 11
+310.0
+ 21
+70.0
+ 31
+0.0
+  0
+LINE
+  5
+2A5
 330
 17
 100
@@ -21775,7 +21843,7 @@ AcDbLine
   0
 TEXT
   5
-2A4
+2A6
 330
 17
 100
@@ -21809,7 +21877,7 @@ AcDbText
   0
 TEXT
   5
-2A5
+2A7
 330
 17
 100
@@ -21843,7 +21911,7 @@ AcDbText
   0
 TEXT
   5
-2A6
+2A8
 330
 17
 100
@@ -21877,7 +21945,7 @@ AcDbText
   0
 TEXT
   5
-2A7
+2A9
 330
 17
 100
@@ -21911,7 +21979,7 @@ AcDbText
   0
 TEXT
   5
-2A8
+2AA
 330
 17
 100
@@ -21945,7 +22013,7 @@ AcDbText
   0
 TEXT
   5
-2A9
+2AB
 330
 17
 100
@@ -21979,7 +22047,7 @@ AcDbText
   0
 LWPOLYLINE
   5
-2AA
+2AC
 330
 17
 100
@@ -22011,55 +22079,55 @@ AcDbPolyline
   0
 LINE
   5
-2AB
-330
-17
-100
-AcDbEntity
-  8
-TABELA
-100
-AcDbLine
- 10
-272.0
- 20
-70.0
- 30
-0.0
- 11
-272.0
- 21
-80.0
- 31
-0.0
-  0
-LINE
-  5
-2AC
-330
-17
-100
-AcDbEntity
-  8
-TABELA
-100
-AcDbLine
- 10
-310.0
- 20
-70.0
- 30
-0.0
- 11
-310.0
- 21
-80.0
- 31
-0.0
-  0
-LINE
-  5
 2AD
+330
+17
+100
+AcDbEntity
+  8
+TABELA
+100
+AcDbLine
+ 10
+272.0
+ 20
+70.0
+ 30
+0.0
+ 11
+272.0
+ 21
+80.0
+ 31
+0.0
+  0
+LINE
+  5
+2AE
+330
+17
+100
+AcDbEntity
+  8
+TABELA
+100
+AcDbLine
+ 10
+310.0
+ 20
+70.0
+ 30
+0.0
+ 11
+310.0
+ 21
+80.0
+ 31
+0.0
+  0
+LINE
+  5
+2AF
 330
 17
 100
@@ -22083,7 +22151,7 @@ AcDbLine
   0
 TEXT
   5
-2AE
+2B0
 330
 17
 100
@@ -22117,7 +22185,7 @@ AcDbText
   0
 TEXT
   5
-2AF
+2B1
 330
 17
 100
@@ -22151,7 +22219,7 @@ AcDbText
   0
 TEXT
   5
-2B0
+2B2
 330
 17
 100
@@ -22185,7 +22253,7 @@ AcDbText
   0
 TEXT
   5
-2B1
+2B3
 330
 17
 100
@@ -22219,7 +22287,7 @@ AcDbText
   0
 TEXT
   5
-2B2
+2B4
 330
 17
 100
@@ -22253,7 +22321,7 @@ AcDbText
   0
 TEXT
   5
-2B3
+2B5
 330
 17
 100
@@ -22287,7 +22355,7 @@ AcDbText
   0
 LWPOLYLINE
   5
-2B4
+2B6
 330
 17
 100
@@ -22319,7 +22387,7 @@ AcDbPolyline
   0
 TEXT
   5
-2B5
+2B7
 330
 17
 100
@@ -22355,7 +22423,7 @@ AcDbText
   0
 LINE
   5
-2B6
+2B8
 330
 17
 100
@@ -22379,7 +22447,7 @@ AcDbLine
   0
 TEXT
   5
-2B7
+2B9
 330
 17
 100
@@ -22415,7 +22483,7 @@ AcDbText
   0
 LINE
   5
-2B8
+2BA
 330
 17
 100
@@ -22439,7 +22507,7 @@ AcDbLine
   0
 TEXT
   5
-2B9
+2BB
 330
 17
 100
@@ -22475,7 +22543,7 @@ AcDbText
   0
 LINE
   5
-2BA
+2BC
 330
 17
 100
@@ -22499,7 +22567,7 @@ AcDbLine
   0
 TEXT
   5
-2BB
+2BD
 330
 17
 100
@@ -22535,7 +22603,7 @@ AcDbText
   0
 LWPOLYLINE
   5
-2BC
+2BE
 330
 17
 100
@@ -22567,7 +22635,7 @@ AcDbPolyline
   0
 TEXT
   5
-2BD
+2BF
 330
 17
 100
@@ -22603,7 +22671,7 @@ AcDbText
   0
 LINE
   5
-2BE
+2C0
 330
 17
 100
@@ -22627,7 +22695,7 @@ AcDbLine
   0
 TEXT
   5
-2BF
+2C1
 330
 17
 100
@@ -22663,7 +22731,7 @@ AcDbText
   0
 LINE
   5
-2C0
+2C2
 330
 17
 100
@@ -22687,7 +22755,7 @@ AcDbLine
   0
 TEXT
   5
-2C1
+2C3
 330
 17
 100
@@ -22723,7 +22791,7 @@ AcDbText
   0
 LINE
   5
-2C2
+2C4
 330
 17
 100
@@ -22747,7 +22815,7 @@ AcDbLine
   0
 TEXT
   5
-2C3
+2C5
 330
 17
 100
@@ -22783,7 +22851,7 @@ AcDbText
   0
 LINE
   5
-2C4
+2C6
 330
 17
 100
@@ -22795,7 +22863,7 @@ AcDbLine
  10
 210.0
  20
-127.99999999999991
+121.1999999999999
  30
 0.0
  11
@@ -22807,7 +22875,7 @@ AcDbLine
   0
 LWPOLYLINE
   5
-2C5
+2C7
 330
 17
 100
@@ -23935,7 +24003,7 @@ CREATED_BY_EZDXF
   3
 WRITTEN_BY_EZDXF
 350
-2C8
+2CA
   0
 DICTIONARYVAR
   5
@@ -23947,7 +24015,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-05T13:59:28.680182+00:00
+1.4.5 @ 2026-12-05T14:13:16.846813+00:00
   0
 VISUALSTYLE
   5
@@ -24731,7 +24799,7 @@ DB
   0
 DICTIONARYVAR
   5
-2C8
+2CA
 330
 2D
 100
@@ -24739,7 +24807,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-05T13:59:42.577853+00:00
+1.4.5 @ 2026-12-05T14:13:30.671883+00:00
   0
 ENDSEC
   0

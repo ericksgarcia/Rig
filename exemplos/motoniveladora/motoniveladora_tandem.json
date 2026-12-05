@@ -512,7 +512,8 @@
      "angulo_max_vertical_graus": 45
     }
    }
-  ]
+  ],
+  "folhas": "completo"
  },
  "interferencias": {
   "isolamento_folga_m": 2.0,

@@ -269,10 +269,10 @@ def folha_dados(cfg, res, folha_n, n_folhas, logo):
         ["FONTE DA CAPACIDADE:", res.fonte_capacidade, ""],
         (["PARCELA DA PEÇA NESTE GUINDASTE:", f"{fmt(res.peso_peca, 1)}  (de {fmt(cfg['carga']['peso_total_peca_kg'], 0)})",
           "KG"] if cfg.get("_tandem") else ["PESO DA PEÇA:", fmt(res.peso_peca, 1), "KG"]),
-        ["PESO MOITÃO + ACESSÓRIOS:", fmt(res.peso_moitao + res.peso_acessorios, 1), "KG"],
+        ["PESO MOITÃO + CABO + ACESSÓRIOS:", fmt(res.peso_moitao + res.peso_cabo + res.peso_acessorios, 1), "KG"],
         ["PESO TOTAL A SER MOVIMENTADO:", f"{fmt(res.peso_total, 1)}  ({fmt(res.peso_total / 1000, 1)} t)", "KG"],
         ["TAXA DE UTILIZAÇÃO:", fmt(res.utilizacao, 1), "%"],
-        ["MARGEM DE CAPACIDADE:", fmt(res.margem, 1), "%"],
+        ["FATOR DE SEGURANÇA (MARGEM):", fmt(res.margem, 1), "%"],
         ["CLASSIFICAÇÃO DO IÇAMENTO:", ("CRÍTICO" if res.classificacao[0] else "ROTINA")
          if getattr(res, "classificacao", None) else "—", ""],
         ["ÁREA EXPOSTA AO VENTO (Ap × cw):", f"{fmt(res.area_vento, 1)} m²  ({fmt(res.razao_area, 2)} m²/t)", ""],
@@ -312,6 +312,12 @@ def folha_dados(cfg, res, folha_n, n_folhas, logo):
     t4 += [["ÁREA EFETIVA NO SOLO:", fmt(res.area_patolamento_cm2, 0), "CM²"],
            ["RESISTÊNCIA MÍNIMA EXIGIDA DO TERRENO:", fmt(res.pressao_solo, 2), "KG/CM²"]]
     y = f.tabela(x, H - M_IN - 17, cols, t4, titulo="4- PATOLAMENTO")
+    if res.peso_cabo:
+        y = f.tabela(x, y, cols, [["COMPRIMENTO (ABAIXO DA PONTA):", fmt(res.comprimento_cabo, 1), "M"],
+                                  ["PESO POR METRO:", fmt(g["cabo"]["peso_kg_m"], 2), "KG/M"],
+                                  ["PASSADAS:", str(g["cabo"]["passadas"]), ""],
+                                  ["PESO TOTAL DO CABO:", fmt(res.peso_cabo, 1), "KG"]],
+                     titulo="5- CABO DO GUINDASTE")
     # memorial
     f.rect(x, y - 5.2, W - M_IN, y, "TABELA")
     f.text("MEMORIAL DE CÁLCULO", (x + W - M_IN) / 2, y - 2.6, h=2.4, align="C")
@@ -477,15 +483,7 @@ def folha_posicao(cfg, res, pos, folha_n, n_folhas, logo, analise=None, base_dir
 # ----------------------------------------------------------------------------
 # folha de detalhes: patolamento e amarração
 # ----------------------------------------------------------------------------
-def folha_detalhes(cfg, res, folha_n, n_folhas, logo):
-    f = Folha()
-    f.moldura(TITULO, cfg, folha_n, n_folhas, titulo_direita="DETALHE DE PATOLAMENTO E AMARRAÇÃO" + sufixo(cfg), logo=logo)
-    W, H = A3
-    xm = W / 2
-    ytop = H - M_IN - 17
-    ymid = (ytop + M_IN) / 2 + 4
-    f.line((M_IN, ymid), (W - M_IN, ymid), "MOLDURA")
-    f.line((xm, M_IN + 18), (xm, ytop), "MOLDURA")
+def _det_patola(f, cfg, res, x0, y0, x1, y1, titulo="PATOLA — PLANTA"):
     pt = cfg["patolamento"]
     camadas = res.camadas
     sap = float(pt.get("sapata_diametro_m", 0.6))
@@ -496,7 +494,7 @@ def folha_detalhes(cfg, res, folha_n, n_folhas, logo):
     sc.add(cylinder((0, 0, hd + 0.12), (0, 0, hd), sap / 2, M.L_GUI, n=24))
     sc.add(box((-0.22, -1.2, hd + 1.0), (0.44, 1.2 + 0.2, 0.38), M.L_GUI, nseg=2))
     v = View.top()
-    T, k, _ = vista(f, sc, v, (M_IN, ymid + 6 + 4 * (len(camadas) + 1), xm, ytop), "PATOLA — PLANTA",
+    T, k, _ = vista(f, sc, v, (x0, y0 + 6 + 4 * (len(camadas) + 1), x1, y1), titulo,
                     escalas=[10, 15, 20, 25, 30, 40, 50])
     base = camadas[-1]
     bx_, by_ = base.comprimento, base.largura * (base.quantidade if base.tipo != "chapa" else 1)
@@ -512,16 +510,17 @@ def folha_detalhes(cfg, res, folha_n, n_folhas, logo):
     f.msp.add_lwpolyline([(p0[0], p0[1]), (p1[0], p0[1]), (p1[0], p1[1]), (p0[0], p1[1])], close=True,
                          dxfattribs={"layer": "RAIO"})
     f.leader((p1[0], (p0[1] + p1[1]) / 2), (p1[0] + 22, p1[1] + 8), f"ÁREA EFETIVA {fmt(ex, 2)} x {fmt(ey, 2)} m")
-    yy = ymid + 5 + 4 * (len(camadas) + 1)
+    yy = y0 + 5 + 4 * (len(camadas) + 1)
     for i, c in enumerate(camadas, 1):
         f.text(f"CAMADA {i}: {c.descricao.upper()} — σ {fmt(c.sigma_mpa, 1)} MPa / τ {fmt(c.tau_mpa, 2)} MPa — "
-               f"{c.metodo.upper()}", M_IN + 4, yy, h=2.0, align="L", width=xm - M_IN - 8)
+               f"{c.metodo.upper()}", x0 + 4, yy, h=2.0, align="L", width=x1 - x0 - 8)
         yy -= 4
     f.text(f"CARGA MÁX. POR PATOLA: {fmt(res.carga_patola, 0)} kg — PRESSÃO NO SOLO: {fmt(res.pressao_solo, 2)} kg/cm²"
-           f"  (ÁREA TOTAL: {fmt(res.pressao_area_total, 2)})", M_IN + 4, yy, h=2.1, align="L", width=xm - M_IN - 8)
-    v = View.iso(-60, 30)
-    T, k, _ = vista(f, sc, v, (M_IN, M_IN, xm, ymid), "PATOLA — ISOMÉTRICA", escalas=[10, 15, 20, 25, 30, 40, 50])
+           f"  (ÁREA TOTAL: {fmt(res.pressao_area_total, 2)})", x0 + 4, yy, h=2.1, align="L", width=x1 - x0 - 8)
+    return sc
 
+
+def _det_amarracao(f, cfg, res, x0, y0, x1, y1, titulo="AMARRAÇÃO — ELEVAÇÃO"):
     # amarração
     am = res.amarracao
     carga, _ = M.carga_scene(cfg, np.zeros(3), 0)
@@ -532,8 +531,8 @@ def folha_detalhes(cfg, res, folha_n, n_folhas, logo):
     spread = pts_l[:, :2].max(axis=0) - pts_l[:, :2].min(axis=0)
     right = 0 if spread[0] >= spread[1] else 90
     v = View.elevation(right)
-    caixa_el = (xm, ymid, W - M_IN, ytop)
-    T, k, _ = vista(f, sc, v, caixa_el, "AMARRAÇÃO — ELEVAÇÃO", escalas=[10, 15, 20, 25, 30, 40, 50, 75, 100])
+    caixa_el = (x0, y0, x1, y1)
+    T, k, _ = vista(f, sc, v, caixa_el, titulo, escalas=[10, 15, 20, 25, 30, 40, 50, 75, 100, 125, 150, 200])
     principais = am.superiores or inf
     hk = T(v.p2(principais[0].topo))
     p2s = sorted(((T(v.p2(p.ponto)), p) for p in principais), key=lambda q: q[0][0])
@@ -552,17 +551,40 @@ def folha_detalhes(cfg, res, folha_n, n_folhas, logo):
     f.line(cgp - [0, 3.2], cgp + [0, 3.2], "COTAS")
     f.text("CG", cgp[0] + 3, cgp[1] - 3.5, h=2.0, align="L", layer="COTAS")
     # rótulo de tração em cada perna
-    for i, p in enumerate(am.pernas, 1):
-        m2 = T(v.p2(p.topo + (p.ponto - p.topo) * (0.7 if p.nivel == "superior" else 0.5)))
-        f.text(f"T{i}={fmt(p.tracao_kg / 1000, 2)} t", m2[0] + 1.5, m2[1], h=1.8, align="L", layer="ACESSORIOS")
+    trs = [p.tracao_kg for p in am.pernas]
+    if len(trs) > 1 and max(trs) - min(trs) <= 0.01 * max(trs):  # pernas iguais: um rótulo só
+        p = am.pernas[-1]
+        m2 = T(v.p2(p.topo + (p.ponto - p.topo) * 0.5))
+        f.text(f"T = {fmt(trs[0] / 1000, 2)} t (cada perna)", m2[0] + 3, m2[1], h=1.8, align="L", layer="ACESSORIOS")
+    else:
+        for i, p in enumerate(am.pernas, 1):
+            m2 = T(v.p2(p.topo + (p.ponto - p.topo) * (0.7 if p.nivel == "superior" else 0.5)))
+            f.text(f"T{i}={fmt(p.tracao_kg / 1000, 2)} t", m2[0] + 1.5, m2[1], h=1.8, align="L", layer="ACESSORIOS")
     lg = cfg["acessorios"]["lingas"]
     f.leader((pl + hk) / 2, (pl + hk) / 2 + [-30, 12],
              f"{len(inf):02d} PERNAS — {lg['descricao']}\nCAP. POR PERNA: {fmt(res.capacidade_perna_linga / 1000, 1)} t")
     if am.tipo == "balancim":
         f.text(f"BALANCIM {fmt(am.balancim['comprimento'], 2)} m — {fmt(am.peso_balancim, 0)} kg",
-               xm + 4, ymid + 9, h=2.1, align="L")
+               x0 + 4, y0 + 9, h=2.1, align="L")
     f.text(f"TRAÇÃO MÁX.: {fmt(res.tracao_perna, 0)} kg  (β máx. = {fmt(res.angulo_perna_vertical, 1)}° c/ vertical)",
-           xm + 4, ymid + 5, h=2.1, align="L")
+           x0 + 4, y0 + 5, h=2.1, align="L")
+    return sc, am, inf
+
+
+def folha_detalhes(cfg, res, folha_n, n_folhas, logo):
+    f = Folha()
+    f.moldura(TITULO, cfg, folha_n, n_folhas, titulo_direita="DETALHE DE PATOLAMENTO E AMARRAÇÃO" + sufixo(cfg), logo=logo)
+    W, H = A3
+    xm = W / 2
+    ytop = H - M_IN - 17
+    ymid = (ytop + M_IN) / 2 + 4
+    f.line((M_IN, ymid), (W - M_IN, ymid), "MOLDURA")
+    f.line((xm, M_IN + 18), (xm, ytop), "MOLDURA")
+    sc = _det_patola(f, cfg, res, M_IN, ymid, xm, ytop)
+    v = View.iso(-60, 30)
+    T, k, _ = vista(f, sc, v, (M_IN, M_IN, xm, ymid), "PATOLA — ISOMÉTRICA", escalas=[10, 15, 20, 25, 30, 40, 50])
+
+    sc, am, inf = _det_amarracao(f, cfg, res, xm, ymid, W - M_IN, ytop)
     v = View.iso(-60, 28)
     vista(f, sc, v, (xm + 92, M_IN + 18, W - M_IN, ymid), "AMARRAÇÃO — ISOMÉTRICA",
           escalas=[10, 15, 20, 25, 30, 40, 50, 75, 100])

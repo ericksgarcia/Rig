@@ -147,10 +147,36 @@ sobre o centro de cada grupo) a peça é uma viga sobre dois apoios:
 ```
 
 `base` é a posição do centro de giro no referencial do local (m), `rumo_graus` é a direção da frente
-do chassi, `pontos` são os índices em `carga.pontos_icamento`. O plano sai com 12 folhas:
-dados de cada guindaste, distribuição de carga, uma folha por posição (planta com os dois
-guindastes, elevação e isométrica), locação, alcance e detalhes de cada guindaste, checklist
-(com itens de tandem) e considerações. O içamento é sempre classificado como **crítico**.
+do chassi, `pontos` são os índices em `carga.pontos_icamento`. O içamento é sempre classificado
+como **crítico**.
+
+`"folhas": "compacto"` (padrão) segue o PMC da TSL: dados do guindaste 01, dados do guindaste 02,
+uma folha por posição (planta, corte e isométrica), detalhe de patolamento e amarração dos dois, e
+considerações. `"folhas": "completo"` acrescenta a distribuição de carga, a locação, o alcance e os
+detalhes de cada guindaste e o checklist.
+
+### Padrão TSL (comparação com o PMC-0014.26)
+
+`exemplos/motoniveladora/pmc_0014_26_reproducao.json` refaz o plano manual PMC-0014.26 com os
+mesmos dados e chega aos mesmos números (utilização 57,3 % × 57,4 % e 34,1 % × 34,1 %; pressão
+3,58 × 3,57 e 3,06 × 3,05 kg/cm²). O que o plano real faz e deve ser seguido nos próximos:
+
+- **Método:** a peça é suspensa **no lugar** pelos dois guindastes (raio fixo, sem giro); a carreta
+  entra de ré sob a peça e a peça desce na prancha. Duas posições: no solo e sobre a prancha.
+- **Guindastes diferentes**, cada um do lado da peça, perpendiculares ao eixo dela. O maior
+  (STC800T5, 21,9 m, R 8 m) pega a traseira, o menor (STC600, 17,3 m, R 7 m) pega a dianteira.
+- **Divisão de peso ≈ 70/30**: motoniveladora tem o CG perto do tandem traseiro.
+- **Amarração simples:** uma linga de corrente de 2 pernas por guindaste, direto até 45°,
+  traseira longa (12 m) para passar acima da cabine, dianteira curta (4 m). Sem balancim, sem manilhas.
+- **Cabo do guindaste entra no peso**: comprimento × kg/m × passadas (`guindaste.cabo.peso_kg_m`,
+  `operacao.comprimento_cabo_m`).
+- **Pressão no solo pela área total dos dormentes** (`patolamento.metodo_pressao: "rigido"`).
+- **Carga por patola, contrapeso e capacidade** são do caso (contrapeso 3 t aqui; 23,5 t a 8 m).
+  Não reaproveitar valores de outro plano.
+
+Diferenças que ficaram do lado do programa (mais conservadoras ou só de apresentação):
+vento corrigido pela área da peça (7,3 m/s em vez de 9,9 m/s da tabela) e verificações de
+interferência, distância entre lanças e folga do moitão.
 
 ## Deixando os desenhos das máquinas mais precisos
 

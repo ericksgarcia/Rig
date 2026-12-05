@@ -40,6 +40,8 @@ class Resultado:
     peso_moitao: float = 0
     peso_acessorios: float = 0
     peso_total: float = 0
+    peso_cabo: float = 0
+    comprimento_cabo: float = 0
     capacidade_raio: float = 0
     fonte_capacidade: str = "informada"
     capacidade_raio_max: float = 0
@@ -140,9 +142,17 @@ def calcular(cfg, base_dir=".") -> Resultado:
     r.amarracao = resolver(cfg, r.peso_peca)
     if r.amarracao.peso_balancim:
         r.peso_acessorios += r.amarracao.peso_balancim
-    r.peso_total = r.peso_peca + r.peso_moitao + r.peso_acessorios
-    mem.append(f"Peso total = peça + moitão + acessórios{' (c/ balancim)' if r.amarracao.peso_balancim else ''} = "
-               f"{fmt(r.peso_peca)} + {fmt(r.peso_moitao)} + {fmt(r.peso_acessorios)} = {fmt(r.peso_total)} kg")
+    # cabo de aço pendurado abaixo da ponta da lança: comprimento × kg/m × passadas
+    kgm = float(g["cabo"].get("peso_kg_m") or 0)
+    r.comprimento_cabo = float(op.get("comprimento_cabo_m") or 0)
+    if kgm and r.comprimento_cabo:
+        r.peso_cabo = r.comprimento_cabo * kgm * int(g["cabo"]["passadas"])
+        mem.append(f"Cabo do guindaste: {fmt(r.comprimento_cabo, 1)} m × {fmt(kgm, 2)} kg/m × "
+                   f"{g['cabo']['passadas']} passadas = {fmt(r.peso_cabo, 1)} kg")
+    r.peso_total = r.peso_peca + r.peso_moitao + r.peso_cabo + r.peso_acessorios
+    mem.append(f"Peso total = peça + moitão + cabo + acessórios{' (c/ balancim)' if r.amarracao.peso_balancim else ''}"
+               f" = {fmt(r.peso_peca)} + {fmt(r.peso_moitao)} + {fmt(r.peso_cabo)} + {fmt(r.peso_acessorios)}"
+               f" = {fmt(r.peso_total)} kg")
 
     # --- capacidade / utilização -----------------------------------------
     _capacidade(cfg, r, base_dir)
