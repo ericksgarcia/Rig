@@ -66,6 +66,10 @@ def gerar(cfg_path, outdir, librecad=False):
     logo = cfg["plano"]["empresa"].get("logo")
     if logo and not os.path.isabs(logo):
         logo = os.path.normpath(os.path.join(base_dir, logo))
+    des = cfg["carga"].get("desenho") or {}
+    if des.get("blocos_dxf"):
+        pth = des["blocos_dxf"]
+        des["_blocos_abs"] = pth if os.path.isabs(pth) else os.path.normpath(os.path.join(base_dir, pth))
     if cfg.get("tandem"):
         from . import tandem
         return tandem.gerar(cfg, base_dir, outdir, logo, librecad)

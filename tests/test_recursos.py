@@ -227,3 +227,16 @@ def test_gera_demo(tmp_path):
                    for e in ezdxf.readfile(str(p)).modelspace().query("TEXT"))
     for s in ("DIAGRAMA DE ALCANCE", "PLANTA DE LOCAÇÃO", "IÇAMENTO CRÍTICO", "ÁREA DE ISOLAMENTO"):
         assert s in txt
+
+
+def test_reacao_patola_simplificada_unesp():
+    """Método dos TCCs: FS = CBE·R/DS + (PG+CW)/4 (UNESP: 17.020,4·5/3,87 + 31.620/4 = 29.895 kg)."""
+    import copy
+    c = _load(os.path.join(os.path.dirname(__file__), "..", "exemplos", "cegos", "unesp_transformador_br300.json"))
+    c = copy.deepcopy(c)
+    c["guindaste"]["peso_proprio_kg"] = 31620
+    c["patolamento"]["metodo_reacao"] = "simplificado"
+    r = calcular(c, os.path.join(os.path.dirname(__file__), "..", "exemplos", "cegos"))
+    esperado = r.peso_total * 5.0 / math.hypot(4.88 / 2, 6.0 / 2) + 31620 / 4
+    assert r.carga_patola == pytest.approx(esperado)
+    assert abs(r.carga_patola - 29895) < 60  # diferença só do peso da linga adotado

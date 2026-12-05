@@ -1,0 +1,21 @@
+{
+  "modelo": "XCMG BR300",
+  "fabricante": "XCMG",
+  "capacidade_nominal_t": 30,
+  "situacao": "COMPLETA para patolas 6 m (lança 10,1 a 33,18 m); coluna 'totalmente estendida' omitida (comprimento não informado)",
+  "fonte": "TCC UNESP Ilha Solteira 2024, Tabela 9 (Tabela 3-3 do manual BR300)",
+  "vento_max_ms": 8.0,
+  "configuracoes": [
+    {
+      "id": "P6-360",
+      "descricao": "Patolas totalmente estendidas (6 m), 5ª patola apoiada, 360°",
+      "contrapeso_t": 0,
+      "base_apoio_m": [
+        4.88,
+        6.0
+      ],
+      "area_giro": "360°",
+      "tabela_csv": "xcmg_br300_p6.csv"
+    }
+  ]
+}

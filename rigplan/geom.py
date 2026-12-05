@@ -52,10 +52,14 @@ class Scene:
     def __init__(self):
         self.faces: list[Face] = []
         self.wires: list[Wire] = []
+        # blocos DXF que podem substituir faces numa vista alinhada:
+        # dict(bib, layer, p=origem 3D, ex=eixo X local 3D)
+        self.ancoras: list[dict] = []
 
     def add(self, other: "Scene"):
         self.faces += other.faces
         self.wires += other.wires
+        self.ancoras += getattr(other, "ancoras", [])
         return self
 
     def transformed(self, R=np.eye(3), t=(0, 0, 0)) -> "Scene":
@@ -68,6 +72,8 @@ class Scene:
         for w in self.wires:
             w.a = R @ w.a + t
             w.b = R @ w.b + t
+        self.ancoras = [dict(a, p=R @ np.asarray(a["p"], float) + t, ex=R @ np.asarray(a["ex"], float))
+                        for a in getattr(self, "ancoras", [])]
         return self
 
     def line(self, a, b, layer, max_seg=0.6):

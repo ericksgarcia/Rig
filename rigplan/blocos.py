@@ -38,16 +38,32 @@ BLOCOS = ["CHASSI_TOPO", "CHASSI_LATERAL", "SUPER_TOPO", "SUPER_LATERAL", "LANCA
           "LANCA_BASE_LATERAL", "LANCA_PONTA_TOPO", "LANCA_PONTA_LATERAL", "MOITAO_LATERAL"]
 UNID = {"m": 1.0, "cm": 0.01, "mm": 0.001}
 
+# Blocos da CARGA (carga.desenho): origem = origem da geometria da carga (centro, no solo);
+#   CARGA_TOPO      planta: +X = eixo X da carga (frente), +Y = esquerda
+#   CARGA_LATERAL   vista do lado -Y: +X à direita, +Y do bloco = para cima
+#   CARGA_FRENTE    vista do lado +X (de frente): +Y da carga à direita, para cima
+#   CARGA_TRASEIRA  vista do lado -X (opcional; sem ele usa CARGA_FRENTE espelhado)
+BLOCOS_CARGA = ["CARGA_TOPO", "CARGA_LATERAL", "CARGA_FRENTE", "CARGA_TRASEIRA"]
+_CACHE = {}
+
+
+def biblioteca_carga(path, unidade="mm"):
+    key = (os.path.abspath(path), unidade)
+    if key not in _CACHE:
+        _CACHE[key] = Biblioteca(path, unidade, nomes=BLOCOS_CARGA)
+    return _CACHE[key]
+
 
 class Biblioteca:
     """Blocos importados de um DXF de biblioteca para o documento da folha."""
 
-    def __init__(self, path, unidade="mm"):
+    def __init__(self, path, unidade="mm", nomes=None):
         import ezdxf
         self.path = path
         self.src = ezdxf.readfile(path)
         self.escala = UNID[unidade]
-        self.nomes = {b.name.upper(): b.name for b in self.src.blocks if b.name.upper() in BLOCOS}
+        validos = nomes or BLOCOS
+        self.nomes = {b.name.upper(): b.name for b in self.src.blocks if b.name.upper() in validos}
         self._import = {}
 
     def tem(self, nome):
@@ -245,3 +261,30 @@ def gerar_modelo_blocos(cfg, res, path):
         x_off += 25000
     doc.saveas(path)
     return path
+
+
+def escolher_bloco_carga(bib, view, ex, tol_graus=15.0):
+    """Qual bloco da carga usar nesta vista: (nome, rot_graus, sx) ou None (fica o 3D)."""
+    ex = np.asarray(ex, float)
+    ex = ex / np.linalg.norm(ex)
+    z = np.array([0.0, 0.0, 1.0])
+    ey = np.cross(z, ex)
+    c = math.cos(math.radians(tol_graus))
+    if abs(float(view.d @ z)) >= c:  # planta
+        if not bib.tem("CARGA_TOPO") or view.d @ z < 0:
+            return None
+        e2 = view.p2(ex)
+        return "CARGA_TOPO", math.degrees(math.atan2(e2[1], e2[0])), 1.0
+    if abs(float(view.up @ z)) < c:  # isométrica / oblíqua
+        return None
+    if abs(float(ex @ view.right)) >= c and bib.tem("CARGA_LATERAL"):
+        return "CARGA_LATERAL", 0.0, math.copysign(1.0, float(ex @ view.right))
+    if abs(float(ey @ view.right)) >= c:
+        if view.d @ ex > 0 and bib.tem("CARGA_FRENTE"):
+            return "CARGA_FRENTE", 0.0, math.copysign(1.0, float(ey @ view.right))
+        if view.d @ ex < 0:
+            if bib.tem("CARGA_TRASEIRA"):
+                return "CARGA_TRASEIRA", 0.0, math.copysign(1.0, float(-ey @ view.right))
+            if bib.tem("CARGA_FRENTE"):
+                return "CARGA_FRENTE", 0.0, math.copysign(1.0, float(ey @ view.right))
+    return None

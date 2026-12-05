@@ -91,3 +91,13 @@ def test_reproducao_pmc_0014_26(tmp_path):
     assert r2.pressao_solo == pytest.approx(34255 / 11200, abs=0.01)  # PMC: 3,05 kg/cm²
     dxfs = [p for p in os.listdir(tmp_path) if p.endswith(".dxf")]
     assert len(dxfs) == 6                                          # padrão compacto = 6 folhas
+
+
+def test_bloco_dxf_da_carga_na_planta(tmp_path):
+    """Com carga.desenho, a planta insere o bloco real CARGA_TOPO no lugar do modelo 3D."""
+    import ezdxf
+    from rigplan.gerar import gerar
+    gerar(REP, str(tmp_path))
+    doc = ezdxf.readfile(os.path.join(tmp_path, "PMC-0014.26-R_folha03.dxf"))
+    nomes = {e.dxf.name for e in doc.modelspace().query("INSERT")}
+    assert "CARGA_TOPO" in nomes

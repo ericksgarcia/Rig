@@ -1,0 +1,237 @@
+{
+ "_aviso": "Teste cego: montado só com os dados de entrada do TCC UNESP 2024; premissas marcadas ADOTADO.",
+ "plano": {
+  "numero": "CEGO-UNESP-01",
+  "revisao": "0",
+  "data": "05/12/2026",
+  "validade_meses": 12,
+  "cliente": "CTG",
+  "local": "UHE ILHA SOLTEIRA",
+  "area": "SUBESTAÇÃO",
+  "descricao": "IÇAMENTO DE TRANSFORMADOR TRSA 7.500 kVA PARA CARRETA",
+  "elaborador": {
+   "nome": "rigplan (teste cego)",
+   "cargo": "—"
+  },
+  "aprovador": {
+   "nome": "A DEFINIR",
+   "cargo": "ENG. MECÂNICO"
+  },
+  "revisoes": [
+   {
+    "rev": "0",
+    "data": "05/12/2026",
+    "resp": "rigplan",
+    "descricao": "TESTE CEGO — SÓ DADOS DE ENTRADA DO TCC"
+   }
+  ],
+  "empresa": {
+   "nome": "Transportes Sarzedo Ltda.",
+   "sigla": "TSL",
+   "endereco": "R. Campos Elíseos, 371, B. Brasília, Sarzedo - MG",
+   "telefone": "Tel.: (+55) 31 3577-9548",
+   "email": "lucas.freitas@tslsolucoes.com.br",
+   "site": "www.transportestsl.com.br",
+   "logo": "../../assets/logo.png"
+  }
+ },
+ "guindaste": {
+  "modelo": "XCMG BR300",
+  "capacidade_nominal_t": 30,
+  "base_apoio_m": [
+   4.88,
+   6.0
+  ],
+  "contrapeso_t": 0,
+  "comprimento_lanca_m": 13.65,
+  "acessorio": "N/A",
+  "moitao": {
+   "peso_kg": 300,
+   "capacidade_t": 24,
+   "roldanas": 5
+  },
+  "cabo": {
+   "capacidade_perna_kg": 2400,
+   "passadas": 10
+  },
+  "massas": {
+   "chassi_kg": 31620,
+   "chassi_cg_x": 0.0,
+   "superestrutura_kg": 0,
+   "superestrutura_cg_x": 0,
+   "contrapeso_kg": 0,
+   "contrapeso_cg_x": 0
+  },
+  "geometria": {
+   "chassi_x_tras": -3.6,
+   "chassi_x_frente": 7.4,
+   "largura": 2.55,
+   "eixos_x": [
+    6.0,
+    4.6,
+    -0.8,
+    -2.2
+   ],
+   "pe_lanca_z": 2.2,
+   "lanca_retraida_m": 10.1,
+   "lanca_secoes": 5
+  }
+ },
+ "operacao": {
+  "raio_max_m": 5.0,
+  "raio_min_m": 5.0,
+  "tabela_carga": "../../guindastes/xcmg_br300.json",
+  "configuracao": "P6-360",
+  "angulo_lanca_graus": 65,
+  "limite_utilizacao_pct": 85,
+  "folga_min_moitao_m": 1.0
+ },
+ "carga": {
+  "descricao": "TRANSFORMADOR TRSA 7.500 kVA",
+  "peso_kg": 16600,
+  "cg": [
+   0,
+   0,
+   1.6
+  ],
+  "vento": {
+   "area_projetada_m2": null,
+   "cw": null
+  },
+  "geometria": [
+   {
+    "tipo": "caixa",
+    "dim": [
+     4.3,
+     3.3,
+     3.56
+    ],
+    "pos": [
+     0,
+     0,
+     0
+    ]
+   }
+  ],
+  "pontos_icamento": [
+   [
+    -1.85,
+    -1.35,
+    3.4
+   ],
+   [
+    1.85,
+    -1.35,
+    3.4
+   ],
+   [
+    1.85,
+    1.35,
+    3.4
+   ],
+   [
+    -1.85,
+    1.35,
+    3.4
+   ]
+  ]
+ },
+ "acessorios": {
+  "fornecimento": "A DEFINIR",
+  "lingas": {
+   "descricao": "GRAB TUBULAR 4 RAMAIS CINTA LARANJA 10 t (NBR 15637-2)",
+   "comprimento_m": 5.0,
+   "quantidade": 4,
+   "capacidade_por_perna_t": 10.0
+  },
+  "n_pernas": 4,
+  "itens": [
+   {
+    "descricao": "Grab tubular 4 ramais 5 m + anel (peso ADOTADO)",
+    "quantidade": 1,
+    "peso_kg": 40
+   },
+   {
+    "descricao": "Manilha curva 1.3/8\" 13,5 t",
+    "quantidade": 4,
+    "peso_kg": 6.01
+   },
+   {
+    "descricao": "Cabo do guindaste (dado do TCC)",
+    "quantidade": 1,
+    "peso_kg": 31.7
+   }
+  ],
+  "manilhas": {
+   "descricao": "MANILHA CURVA 1.3/8\" 13,5 t (4 un.)",
+   "capacidade_t": 13.5
+  },
+  "cintas": null,
+  "angulo_max_vertical_graus": 45
+ },
+ "patolamento": {
+  "material": "DORMENTES",
+  "dormente": {
+   "comprimento_cm": 140,
+   "largura_cm": 20,
+   "altura_cm": 20,
+   "quantidade_por_patola": 4,
+   "orientacao": "x",
+   "fm_mpa": null,
+   "fv_mpa": null
+  },
+  "sapata_diametro_m": 0.5,
+  "metodo_pressao": "rigido",
+  "resistencia_solo_kgcm2": null
+ },
+ "interferencias": {
+  "isolamento_folga_m": 2.0,
+  "folga_obstaculo_m": 1.0,
+  "obstaculos": [],
+  "redes": []
+ },
+ "classificacao": {
+  "limite_critico_pct": 75
+ },
+ "posicoes": [
+  {
+   "nome": "Pega lateral ao guindaste",
+   "giro_graus": 90,
+   "rot_carga_graus": 90,
+   "apoio": {
+    "tipo": "solo"
+   }
+  },
+  {
+   "nome": "Assentamento na carreta (traseira)",
+   "giro_graus": 180,
+   "rot_carga_graus": 180,
+   "apoio": {
+    "tipo": "carreta",
+    "altura_prancha_m": 1.2,
+    "comprimento_prancha_m": 12.0,
+    "rot_graus": 180
+   }
+  }
+ ],
+ "consideracoes": {
+  "especificas": [
+   "TESTE CEGO: plano feito só com os dados de entrada do TCC UNESP (2024); resultados do autor não consultados.",
+   "ADOTADO: lança 13,65 m (a de 10,1 m não dá altura: ponta a 9,3 m com a peça a 1,8 m do solo + 3,56 m + lingas).",
+   "ADOTADO: pontos de içamento a 0,3 m dos cantos, a 3,40 m de altura; CG no centro, a 1,60 m de altura.",
+   "ADOTADO: 4 dormentes 140x20x20 cm por patola (sem inventário no TCC); sapata Ø 0,50 m; reação de patola com peso do guindaste no centro de giro (CG do guindaste não informado).",
+   "ADOTADO: capacidade por passada 2.400 kg (inferida da tabela: 24.000 kg com 10 passadas); prancha a 1,20 m.",
+   "Pressão admissível do solo: responsabilidade do cliente (não informada)."
+  ],
+  "gerais": [
+   "Plano elaborado com informações fornecidas pelo responsável da TSL Sr. Joester.",
+   "É expressamente proibida a execução de soldas em peças suspensas ou sustentadas pelo guindaste. Atividades deste tipo podem causar danos aos sistemas eletrônicos do equipamento, provocar a parada imediata do guindaste por curto-circuito e colocar a execução da atividade em risco.",
+   "Atividades próximas a redes elétricas: adotar a NR-10.",
+   "É expressamente proibida a utilização de: cordas, pedaços de correias transportadoras, cabos de aço presos com clips, cabos de aço com pernas danificadas, manilhas trincadas e travadas com parafusos, cintas rasgadas, correntes trincadas e sem identificação de capacidade, como acessórios de içamento/amarração das cargas a serem movimentadas.",
+   "É proibido o patolamento do guindaste sem a utilização de pranchas, dormentes ou chapas de patolamento.",
+   "Este plano de movimentação de cargas foi elaborado conforme visita técnica.",
+   "Os planos de movimentação de cargas da Transportes Sarzedo Ltda. não podem ser usados por outras empresas, pois foram elaborados conforme informações técnicas e manuais dos equipamentos de sua frota.",
+   "Os planos de movimentação de cargas possuem validade de 12 meses a partir da data de emissão (folha 1). Passados 30 dias da emissão, o supervisor/técnico deverá realizar nova visita para validar se houve alterações no cenário, peça, equipamento e material de içamento."
+  ]
+ }
+}

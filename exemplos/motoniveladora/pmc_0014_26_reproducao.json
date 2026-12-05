@@ -278,7 +278,11 @@
     0.24,
     2.05
    ]
-  ]
+  ],
+  "desenho": {
+   "blocos_dxf": "../../cargas/motoniveladora_6rodas_blocos.dxf",
+   "unidade": "mm"
+  }
  },
  "tandem": {
   "limite_utilizacao_pct": 75,

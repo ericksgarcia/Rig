@@ -171,12 +171,30 @@ mesmos dados e chega aos mesmos números (utilização 57,3 % × 57,4 % e 34,1 %
 - **Cabo do guindaste entra no peso**: comprimento × kg/m × passadas (`guindaste.cabo.peso_kg_m`,
   `operacao.comprimento_cabo_m`).
 - **Pressão no solo pela área total dos dormentes** (`patolamento.metodo_pressao: "rigido"`).
+- **Reação na patola pelo método simplificado** quando não há os CGs do guindaste
+  (`patolamento.metodo_reacao: "simplificado"`, `guindaste.peso_proprio_kg`): FS = CBE·R/DS + (PG+CW)/4.
+  Ver `exemplos/cegos/COMPARACAO.md`.
 - **Carga por patola, contrapeso e capacidade** são do caso (contrapeso 3 t aqui; 23,5 t a 8 m).
   Não reaproveitar valores de outro plano.
 
 Diferenças que ficaram do lado do programa (mais conservadoras ou só de apresentação):
 vento corrigido pela área da peça (7,3 m/s em vez de 9,9 m/s da tabela) e verificações de
 interferência, distância entre lanças e folga do moitão.
+
+## Desenho real da carga (blocos DXF)
+
+`carga.desenho` troca o modelo de caixas da carga pelo desenho real nas vistas alinhadas com ela
+(planta, lateral, frente); na isométrica continua o modelo 3D:
+
+```json
+"desenho": {"blocos_dxf": "../../cargas/motoniveladora_6rodas_blocos.dxf", "unidade": "mm"}
+```
+
+Blocos: `CARGA_TOPO`, `CARGA_LATERAL` (vista do lado −Y), `CARGA_FRENTE` (vista do lado +X) e,
+opcional, `CARGA_TRASEIRA`. Origem = origem da geometria da carga (centro, no solo), +X = frente.
+`cargas/motoniveladora_6rodas_blocos.dxf` (lateral e planta) foi extraído de uma coleção DWG gratuita
+de motoniveladoras ([dwgmodels.com](https://dwgmodels.com/586-road-graders.html)).
+DWG → DXF: conversor libredwg (`@mlightcad/libredwg-web`, Node) ou "Salvar como DXF" no AutoCAD.
 
 ## Deixando os desenhos das máquinas mais precisos
 

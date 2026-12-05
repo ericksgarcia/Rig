@@ -199,7 +199,15 @@ def calcular(cfg, base_dir=".") -> Resultado:
 
     # --- patolamento -------------------------------------------------------
     bx, by = (float(v) for v in g["base_apoio_m"])
-    if g.get("massas"):
+    if pt.get("metodo_reacao") == "simplificado":
+        # método usual em planos brasileiros: momento da carga na diagonal + peso próprio rateado
+        PG = float(g["peso_proprio_kg"])
+        CW = float(g.get("contrapeso_adicional_kg", 0))
+        DS = math.hypot(bx / 2, by / 2)
+        r.carga_patola = r.peso_total * R / DS + (PG + CW) / 4
+        r.carga_patola_origem = (f"simplificado: {fmt(r.peso_total, 0)}·{fmt(R, 2)}/{fmt(DS, 2)} + "
+                                 f"({fmt(PG, 0)} + {fmt(CW, 0)})/4")
+    elif g.get("massas"):
         r.carga_patola, giro = reacoes_patolas(cfg, r.peso_total, R, bx, by)
         r.carga_patola_origem = f"calculada (placa rígida, pior giro {giro:.0f}°)"
     else:
@@ -309,6 +317,12 @@ def _patolamento(cfg, r):
     if pt.get("resistencia_solo_kgcm2"):
         adm = float(pt["resistencia_solo_kgcm2"])
         org = pt.get("origem_resistencia_solo", "")
+        a_req = r.carga_patola / adm  # cm²
+        lado = math.sqrt(a_req) / 100
+        r.area_necessaria_m2 = a_req / 1e4
+        mem.append(f"Área mínima de patolamento = {fmt(r.carga_patola, 0)} / {fmt(adm, 2)} = {fmt(a_req / 1e4, 2)} m² "
+                   f"(ex.: pranchão/chapa quadrada de {fmt(math.ceil(lado * 10) / 10, 1)} x "
+                   f"{fmt(math.ceil(lado * 10) / 10, 1)} m)")
         r.checks.append(Check("Pressão no solo" + (f" ({org})" if org else ""), fmt(r.pressao_solo, 2, "kg/cm²"),
                               f"≤ {fmt(adm, 2)} kg/cm²", r.pressao_solo <= adm))
     else:

@@ -78,6 +78,7 @@ def cena_posicao(cfg, res, pos):
     full = Scene()
     full.wires = list(sc.wires)
     full.faces = list(sc.faces)
+    full.ancoras = list(sc.ancoras)
     for prt in partes.values():
         full.add(prt)
     return full, info
@@ -87,6 +88,7 @@ def cena_sem(info, excluir=(), lanca_ate=None, obstaculos=True):
     """Cena da posição sem as partes substituídas por blocos DXF."""
     sc = Scene()
     sc.faces, sc.wires = list(info["resto"].faces), list(info["resto"].wires)
+    sc.ancoras = list(getattr(info["resto"], "ancoras", []))
     if obstaculos:
         sc.add(info["obstaculos"])
     for nome, prt in info["partes"].items():
@@ -198,8 +200,32 @@ def vista(f: Folha, sc: Scene, view: View, caixa, titulo, escalas=ESCALAS, extra
     """Desenha a cena na caixa. fundo(T, k) é chamado antes (imagem/planta do local) e
     depois(T, k) após as linhas (blocos DXF). Camadas em ignorar_ext não definem a escala
     (redes e obstáculos distantes) e são recortadas pela caixa."""
+    # blocos DXF reais (ex.: carga) no lugar do modelo 3D quando a vista está alinhada
+    trocas = []
+    for a in getattr(sc, "ancoras", []):
+        esc = B.escolher_bloco_carga(a["bib"], view, a["ex"])
+        if esc:
+            trocas.append((a, esc))
+    if trocas:
+        tirar = {a["layer"] for a, _ in trocas}
+        sc2 = Scene()
+        sc2.faces = [fc for fc in sc.faces if fc.layer not in tirar]
+        sc2.wires = list(sc.wires)
+        sc = sc2
     itens = hidden_line(render(sc, view))
     base = [it for it in itens if it[-1] not in ignorar_ext] or itens
+    if trocas:  # extensão do bloco entra no enquadramento
+        from ezdxf import bbox as _bb
+        for a, (nome, rot, sx) in trocas:
+            ext = _bb.extents(a["bib"].src.blocks[a["bib"].nomes[nome]])
+            if ext.has_data:
+                e = a["bib"].escala
+                c, s_ = math.cos(math.radians(rot)), math.sin(math.radians(rot))
+                p0 = view.p2(a["p"])
+                cant = [(x * e * sx, y * e) for x in (ext.extmin.x, ext.extmax.x) for y in (ext.extmin.y, ext.extmax.y)]
+                pts = [p0 + np.array([x * c - y * s_, x * s_ + y * c]) for x, y in cant]
+                for q0, q1 in zip(pts, pts[1:] + pts[:1]):
+                    base = base + [("wire", q0, q1, "EXT")]
     ext_itens = base if extra_ext is None else base + extra_ext
     s, k, o, ref = encaixar(ext_itens, caixa, escalas=escalas)
     o, ref = np.asarray(o, float), np.asarray(ref, float)
@@ -215,6 +241,8 @@ def vista(f: Folha, sc: Scene, view: View, caixa, titulo, escalas=ESCALAS, extra
         c = _clip_seg(T(a), T(b), cx0, cy0, cx1, cy1)
         if c is not None:
             f.line(c[0], c[1], layer)
+    for a, (nome, rot, sx) in trocas:
+        a["bib"].inserir(f, nome, T(view.p2(a["p"])), k, rot, sx, 1.0, a["layer"])
     if depois:
         depois(T, k)
     f.text(f"{titulo}  —  ESC. 1:{s}", caixa[0] + 2.5, caixa[3] - 4, h=2.5, align="L")

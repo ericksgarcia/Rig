@@ -196,6 +196,11 @@ def carga_scene(cfg, origem, rot_deg) -> tuple[Scene, list]:
                     sc.add(cylinder(c + s * h * 1.08, c + s * h * 1.1, p["furo_diametro"] / 2, L_CARGA, n=24))
         else:
             raise ValueError(f"primitiva desconhecida: {t}")
+    des = cfg["carga"].get("desenho") or {}
+    if des.get("_blocos_abs"):
+        from .blocos import biblioteca_carga
+        sc.ancoras.append({"bib": biblioteca_carga(des["_blocos_abs"], des.get("unidade", "mm")),
+                           "layer": L_CARGA, "p": np.zeros(3), "ex": np.array([1.0, 0.0, 0.0])})
     R = rot_z(rot_deg)
     sc.transformed(R, origem)
     pts = [R @ np.asarray(p, float) + origem for p in cfg["carga"]["pontos_icamento"]]

@@ -1,0 +1,247 @@
+{
+ "_aviso": "Teste cego: montado só com os dados de entrada do TCC IFPI 2026; premissas marcadas ADOTADO.",
+ "plano": {
+  "numero": "CEGO-IFPI-01",
+  "revisao": "0",
+  "data": "05/12/2026",
+  "validade_meses": 12,
+  "cliente": "A DEFINIR",
+  "local": "TERESINA/PI",
+  "area": "GALPÃO LOGÍSTICO (CÉU ABERTO)",
+  "descricao": "IÇAMENTO DE CONTÊINER 40 PÉS CARREGADO",
+  "elaborador": {
+   "nome": "rigplan (teste cego)",
+   "cargo": "—"
+  },
+  "aprovador": {
+   "nome": "A DEFINIR",
+   "cargo": "ENG. MECÂNICO"
+  },
+  "revisoes": [
+   {
+    "rev": "0",
+    "data": "05/12/2026",
+    "resp": "rigplan",
+    "descricao": "TESTE CEGO — SÓ DADOS DE ENTRADA DO TCC"
+   }
+  ],
+  "empresa": {
+   "nome": "Transportes Sarzedo Ltda.",
+   "sigla": "TSL",
+   "endereco": "R. Campos Elíseos, 371, B. Brasília, Sarzedo - MG",
+   "telefone": "Tel.: (+55) 31 3577-9548",
+   "email": "lucas.freitas@tslsolucoes.com.br",
+   "site": "www.transportestsl.com.br",
+   "logo": "../../assets/logo.png"
+  }
+ },
+ "guindaste": {
+  "modelo": "XCMG XCT90BR",
+  "capacidade_nominal_t": 90,
+  "base_apoio_m": [
+   6.525,
+   7.9
+  ],
+  "contrapeso_t": 18,
+  "comprimento_lanca_m": 24.8,
+  "acessorio": "N/A",
+  "moitao": {
+   "peso_kg": 470,
+   "capacidade_t": 70,
+   "roldanas": 4
+  },
+  "cabo": {
+   "capacidade_perna_kg": 5000,
+   "passadas": 8
+  },
+  "massas": {
+   "chassi_kg": 47305,
+   "chassi_cg_x": 0.0,
+   "superestrutura_kg": 0,
+   "superestrutura_cg_x": 0,
+   "contrapeso_kg": 18000,
+   "contrapeso_cg_x": 0
+  },
+  "geometria": {
+   "chassi_x_tras": -4.3,
+   "chassi_x_frente": 9.4,
+   "largura": 2.75,
+   "eixos_x": [
+    7.9,
+    6.3,
+    -1.3,
+    -2.8
+   ],
+   "pe_lanca_z": 3.0,
+   "lanca_retraida_m": 11.5,
+   "lanca_secoes": 5,
+   "pe_lanca_x": 1.16
+  },
+  "vento_admissivel_ms": 9.8
+ },
+ "operacao": {
+  "raio_max_m": 8.0,
+  "raio_min_m": 8.0,
+  "tabela_carga": "../../guindastes/xcmg_xct90br.json",
+  "configuracao": "CA18-B6.5x7.9",
+  "limite_utilizacao_pct": 80,
+  "folga_min_moitao_m": 1.0,
+  "vento_previsto_ms": 10
+ },
+ "carga": {
+  "descricao": "CONTÊINER 40 PÉS CARREGADO",
+  "peso_kg": 32470,
+  "cg": [
+   0,
+   0,
+   1.196
+  ],
+  "vento": {
+   "area_projetada_m2": 28.78,
+   "cw": 1.2
+  },
+  "geometria": [
+   {
+    "tipo": "caixa",
+    "dim": [
+     12.032,
+     2.35,
+     2.392
+    ],
+    "pos": [
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "tipo": "caixa",
+    "dim": [
+     12.0,
+     2.3,
+     0.3
+    ],
+    "pos": [
+     0,
+     0,
+     2.392
+    ]
+   }
+  ],
+  "pontos_icamento": [
+   [
+    -5.85,
+    -1.03,
+    2.69
+   ],
+   [
+    5.85,
+    -1.03,
+    2.69
+   ],
+   [
+    5.85,
+    1.03,
+    2.69
+   ],
+   [
+    -5.85,
+    1.03,
+    2.69
+   ]
+  ]
+ },
+ "acessorios": {
+  "fornecimento": "A DEFINIR",
+  "lingas": {
+   "descricao": "PERNAS DO BALANCIM (ADOTADO: corrente 4 x 10 m)",
+   "comprimento_m": 10.0,
+   "quantidade": 4,
+   "capacidade_por_perna_t": 17.0
+  },
+  "n_pernas": 4,
+  "itens": [
+   {
+    "descricao": "Balancim SAUR p/ contêiner (35 t)",
+    "quantidade": 1,
+    "peso_kg": 4050
+   },
+   {
+    "descricao": "Twistlock 25,5 t",
+    "quantidade": 4,
+    "peso_kg": 4.8
+   },
+   {
+    "descricao": "Manilha Green Pin BN 17 t",
+    "quantidade": 4,
+    "peso_kg": 8.19
+   },
+   {
+    "descricao": "Cabos-guia + acessórios",
+    "quantidade": 1,
+    "peso_kg": 13.6
+   }
+  ],
+  "manilhas": {
+   "descricao": "MANILHA GREEN PIN BN 17 t (4 un.)",
+   "capacidade_t": 17
+  },
+  "cintas": null,
+  "angulo_max_vertical_graus": 45
+ },
+ "patolamento": {
+  "material": "PRANCHÃO (ADOTADO)",
+  "dormente": {
+   "comprimento_cm": 150,
+   "largura_cm": 30,
+   "altura_cm": 20,
+   "quantidade_por_patola": 5,
+   "orientacao": "x",
+   "fm_mpa": null,
+   "fv_mpa": null
+  },
+  "sapata_diametro_m": 0.45,
+  "metodo_pressao": "rigido",
+  "resistencia_solo_kgcm2": 2.0
+ },
+ "interferencias": {
+  "isolamento_folga_m": 2.0,
+  "folga_obstaculo_m": 1.0,
+  "obstaculos": [],
+  "redes": []
+ },
+ "classificacao": {
+  "limite_critico_pct": 75
+ },
+ "posicoes": [
+  {
+   "nome": "Içamento do contêiner",
+   "giro_graus": 90,
+   "rot_carga_graus": 0,
+   "apoio": {
+    "tipo": "solo"
+   }
+  }
+ ],
+ "consideracoes": {
+  "especificas": [
+   "TESTE CEGO: plano feito só com os dados de entrada do TCC IFPI (2026); resultados do autor não consultados.",
+   "ADOTADO: peso = tara 3.720 + carga máx. 28.750 = 32.470 kg (o contêiner carregado pesa a tara mais a carga).",
+   "ADOTADO: raio 8 m (o TCC não tem planta do local; é o único ponto de tabela informado: 24,8 m / 8 m = 36 t).",
+   "ADOTADO: 4 pernas de 10 m do gancho aos cantos do balancim (geometria do balancim não informada).",
+   "ADOTADO: limite de utilização 80 % (o TCC adota 95 %, alto para içamento com uma só tabela parcial).",
+   "Solo: asfalto, 20 t/m² = 2,0 kg/cm² (dado). Sapata 0,45 x 0,45 m.",
+   "ADOTADO: vento máximo da tabela 9,8 m/s (o TCC não informa o valor do fabricante) — CONFIRMAR."
+  ],
+  "gerais": [
+   "Plano elaborado com informações fornecidas pelo responsável da TSL Sr. Joester.",
+   "É expressamente proibida a execução de soldas em peças suspensas ou sustentadas pelo guindaste. Atividades deste tipo podem causar danos aos sistemas eletrônicos do equipamento, provocar a parada imediata do guindaste por curto-circuito e colocar a execução da atividade em risco.",
+   "Atividades próximas a redes elétricas: adotar a NR-10.",
+   "É expressamente proibida a utilização de: cordas, pedaços de correias transportadoras, cabos de aço presos com clips, cabos de aço com pernas danificadas, manilhas trincadas e travadas com parafusos, cintas rasgadas, correntes trincadas e sem identificação de capacidade, como acessórios de içamento/amarração das cargas a serem movimentadas.",
+   "É proibido o patolamento do guindaste sem a utilização de pranchas, dormentes ou chapas de patolamento.",
+   "Este plano de movimentação de cargas foi elaborado conforme visita técnica.",
+   "Os planos de movimentação de cargas da Transportes Sarzedo Ltda. não podem ser usados por outras empresas, pois foram elaborados conforme informações técnicas e manuais dos equipamentos de sua frota.",
+   "Os planos de movimentação de cargas possuem validade de 12 meses a partir da data de emissão (folha 1). Passados 30 dias da emissão, o supervisor/técnico deverá realizar nova visita para validar se houve alterações no cenário, peça, equipamento e material de içamento."
+  ]
+ }
+}

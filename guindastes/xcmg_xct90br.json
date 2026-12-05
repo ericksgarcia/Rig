@@ -1,0 +1,21 @@
+{
+  "modelo": "XCMG XCT90BR",
+  "fabricante": "XCMG",
+  "capacidade_nominal_t": 90,
+  "situacao": "PARCIAL — só o ponto citado no TCC IFPI 2026 (lança 24,8 m / raio 8 m = 36 t)",
+  "fonte": "TCC IFPI 2026, Tabela 13",
+  "vento_max_ms": null,
+  "configuracoes": [
+    {
+      "id": "CA18-B6.5x7.9",
+      "descricao": "Contrapeso adicional 18 t, patolas 6,525 x 7,90 m",
+      "contrapeso_t": 18,
+      "base_apoio_m": [
+        6.525,
+        7.9
+      ],
+      "area_giro": "360°",
+      "tabela_csv": "xcmg_xct90br_ca18.csv"
+    }
+  ]
+}
