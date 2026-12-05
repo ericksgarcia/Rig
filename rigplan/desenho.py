@@ -15,7 +15,7 @@ M_IN = 12.0     # moldura interna (faixa de coordenadas entre as duas)
 LAYERS = {
     "MOLDURA": 7, "TEXTO": 7, "TABELA": 7, "COTAS": 1, "RAIO": 5, "GUINDASTE": 7,
     "LANCA": 7, "CARGA": 5, "ACESSORIOS": 1, "CABO": 8, "CARRETA": 8, "PATOLAMENTO": 30,
-    "SOLO": 8, "OK": 94, "NOK": 1, "DIAGONAL": 8,
+    "SOLO": 8, "OK": 94, "NOK": 1, "NV": 30, "ISOLAMENTO": 6, "OBSTACULO": 34, "REDE": 1, "LOCAL": 252, "DIAGONAL": 8,
 }
 
 ALIGN = {
@@ -37,6 +37,8 @@ class Folha:
             self.doc.layers.add(name, color=color)
         self.doc.layers.get("RAIO").dxf.linetype = "DASHED"
         self.doc.layers.get("DIAGONAL").dxf.linetype = "CONTINUOUS"
+        self.doc.layers.get("ISOLAMENTO").dxf.linetype = "DASHDOT"
+        self.doc.layers.get("REDE").dxf.linetype = "PHANTOM"
         self.msp = self.doc.modelspace()
 
     # ---- básicos -------------------------------------------------------------

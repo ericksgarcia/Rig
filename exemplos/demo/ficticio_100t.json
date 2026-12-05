@@ -1,0 +1,20 @@
+{
+  "modelo": "GUINDASTE FICTÍCIO 100 t (DEMO)",
+  "fabricante": "—",
+  "capacidade_nominal_t": 100,
+  "situacao": "FICTÍCIA — tabela inventada só para demonstrar o programa; NÃO usar em plano real",
+  "fonte": "gerada para demonstração",
+  "vento_max_ms": 9.8,
+  "configuracoes": [
+    {
+      "id": "CP24-B8x7",
+      "descricao": "Contrapeso 24 t, patolas 8,0 x 7,0 m, giro 360°",
+      "contrapeso_t": 24,
+      "base_apoio_m": [
+        8.0,
+        7.0
+      ],
+      "tabela_csv": "ficticio_100t_cp24.csv"
+    }
+  ]
+}

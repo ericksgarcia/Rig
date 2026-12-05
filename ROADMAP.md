@@ -17,38 +17,39 @@ Prioridade: **P1** = segurança/cálculo (maior valor), **P2** = desenho, **P3**
 - Proposta: informar área projetada e coeficiente cw da carga → calcular m²/t e o vento máximo reduzido; alerta quando > 1,2 m²/t.
 - Implementar o "Método 2 – fórmula" do guia Liebherr *Influence of wind on crane operation* (conferir a fórmula no documento antes de usar).
 
-### 3. Lingas com CG excêntrico, pernas desiguais, balancim
+### 3. Lingas com CG excêntrico, pernas desiguais, balancim — ✅ feito (sem cesto/enforcado)
 - Hoje: pontos simétricos e CG no centroide. Proposta: equilíbrio 3D com CG informado → tração em cada perna, comprimentos diferentes, olhal/manilha por ponto.
 - 4 pernas: considerar só 2 trabalhando (prática ITI/ASME B30.9) — já configurável, mas mostrar a distribuição real.
 - Balancim/viga de içamento, cesto (basket), enforcado (choker) com fator de redução.
 
-### 4. Patolamento completo
+### 4. Patolamento completo — ✅ feito (rigidez do mat: método conservador 45°)
 - Reações por patola calculadas para toda a faixa de giro (já existe se `guindaste.massas` for informado) — completar com dados de massa por configuração.
 - Checagem dos dormentes/pranchas: flexão e cisalhamento, espraiamento a 45°, rigidez (mat pouco rígido concentra pressão no centro).
 - Pranchas de aço e compósito, empilhamento aço sobre madeira.
 - Resistência do solo com origem documentada (laudo geotécnico), comparação automática.
 
-### 5. Classificação e checklists normativos
+### 5. Classificação e checklists normativos — ✅ feito (resumo NR-18; distâncias NR-10 são dado de entrada)
 - Classificar o içamento como **rotina × crítico** (ASME P30.1 tem plano padrão e plano crítico) por regras configuráveis: % utilização, peso, tandem, proximidade de rede elétrica, sobre pessoas/instalações.
 - Checklist automático com as alíneas **a–j do item 18.10.1.17 da NR-18** (documentação do equipamento, inventário de acessórios, isolamento de área, lista de verificação, interferência com outro guindaste…), conferir no texto oficial vigente.
 - Rede elétrica: zonas de risco/controlada da NR-10 (Anexo) — atenção, nova redação aprovada pela Portaria MTE nº 737/2026.
 
-### 6. Interferências e área isolada
+### 6. Interferências e área isolada — ✅ feito
 - Raio de cauda (contrapeso) e varredura do giro entre posição inicial e final.
 - Obstáculos (prédios, tubovias, redes) com altura → checar colisão de lança/carga.
 - Desenhar a área de isolamento (NR-18 alínea g) na vista de topo.
 
 ## P2 — Desenho
 
-### 7. Planta real do local
+### 7. Planta real do local — ✅ feito (imagem/DXF com escala manual)
 - Fundo da vista de topo com imagem de satélite (biblioteca `contextily`, ESRI World Imagery) ou com o DXF/PDF do cliente, em escala, com norte.
 - O 3D Lift Plan importa imagem de satélite ou planta de engenharia.
 
-### 8. Modelos reais e linhas ocultas exatas
+### 8. Modelos reais e linhas ocultas exatas — ✅ feito (precisa dos blocos/malhas reais da frota)
 - Trocar o modelo simplificado pelo motor OpenCascade via **build123d** (`project_to_viewport`): importa STEP/STL do fabricante, gera linhas visíveis e ocultas (tracejado ISO) em camadas separadas, exporta DXF/SVG.
 - Biblioteca de blocos por modelo de guindaste (SANY STC800T5, LTM 1090…).
+- Feito com motor próprio: blocos DXF (`modelo-blocos`) e malhas STL/OBJ com linhas ocultas exatas (shapely). STEP direto (build123d/OpenCascade) fica para depois.
 
-### 9. Diagrama de alcance
+### 9. Diagrama de alcance — ✅ feito
 - Curva de alcance (range chart) na vista de corte com a posição da carga, e as cotas de altura de içamento/folga.
 
 ### 10. Tandem e múltiplas posições

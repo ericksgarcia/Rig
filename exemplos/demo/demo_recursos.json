@@ -1,0 +1,117 @@
+{
+  "_aviso": "EXEMPLO DE DEMONSTRAÇÃO — guindaste, tabela de carga, local e distâncias FICTÍCIOS. Não usar em operação.",
+  "plano": {
+    "numero": "DEMO-0001",
+    "revisao": "0",
+    "data": "05/12/2026",
+    "validade_meses": 12,
+    "cliente": "CLIENTE DEMONSTRAÇÃO",
+    "local": "SUBESTAÇÃO FICTÍCIA",
+    "area": "PÁTIO DE TRANSFORMADORES",
+    "descricao": "DESCARGA E POSICIONAMENTO DE TRANSFORMADOR COM BALANCIM (DEMONSTRAÇÃO)",
+    "elaborador": {"nome": "NOME DO ELABORADOR", "cargo": "SUPERVISOR DE RIGGING"},
+    "aprovador": {"nome": "NOME DO APROVADOR", "cargo": "ENG. MECÂNICO"},
+    "revisoes": [{"rev": 0, "data": "05/12/2026", "resp": "DEMO", "descricao": "EXEMPLO DE RECURSOS"}],
+    "empresa": {"nome": "Empresa Demonstração", "sigla": "DEMO", "endereco": "—", "telefone": "—",
+                "email": "—", "site": "—"}
+  },
+
+  "guindaste": {
+    "comprimento_lanca_m": 24.0,
+    "acessorio": "N/A",
+    "moitao": {"peso_kg": 800, "capacidade_t": 60, "roldanas": 5},
+    "cabo": {"capacidade_perna_kg": 5500, "passadas": 6},
+    "geometria": {"chassi_x_tras": -4.3, "chassi_x_frente": 9.6, "largura": 2.8,
+                  "eixos_x": [8.0, 6.4, -1.2, -2.7], "pe_lanca_z": 3.0, "lanca_retraida_m": 11.8,
+                  "lanca_secoes": 5},
+    "massas": null
+  },
+
+  "operacao": {
+    "raio_max_m": 13.3,
+    "raio_min_m": 12.0,
+    "tabela_carga": "ficticio_100t.json",
+    "configuracao": "CP24-B8x7",
+    "limite_utilizacao_pct": 80,
+    "folga_min_moitao_m": 1.0
+  },
+
+  "carga": {
+    "descricao": "TRANSFORMADOR (FICTÍCIO)",
+    "peso_kg": 14000,
+    "cg": [0.4, 0.0, 1.4],
+    "vento": {"area_projetada_m2": null, "cw": 1.4},
+    "geometria": [
+      {"tipo": "caixa", "dim": [4.0, 2.4, 2.8], "pos": [0, 0, 0]},
+      {"tipo": "caixa", "dim": [0.6, 0.4, 0.4], "pos": [-1.6, 0, 2.8]},
+      {"tipo": "caixa", "dim": [0.6, 0.4, 0.4], "pos": [1.6, 0, 2.8]},
+      {"tipo": "cilindro", "eixo": "z", "diametro": 0.5, "comprimento": 1.0, "pos": [0.6, 0.6, 3.3]}
+    ],
+    "pontos_icamento": [[-1.6, 0, 3.2], [1.6, 0, 3.2]]
+  },
+
+  "acessorios": {
+    "fornecimento": "DEMO",
+    "lingas": {"descricao": "CINTA TUBULAR 10 t", "comprimento_m": 2.0, "quantidade": 4,
+               "capacidade_por_perna_t": 10.0},
+    "n_pernas": 2,
+    "pernas": [{"manilha_t": 12}, {"manilha_t": 12}],
+    "balancim": {"peso_kg": 650, "capacidade_t": 25, "altura_m": 0.45,
+                 "lingas_superiores": {"comprimento_m": 4.0, "capacidade_por_perna_t": 12,
+                                       "descricao": "LINGA DE CABO Ø 32 mm"}},
+    "itens": [{"descricao": "Cintas e lingas", "quantidade": 4, "peso_kg": 35},
+              {"descricao": "Manilhas 12 t", "quantidade": 4, "peso_kg": 8}],
+    "manilhas": {"descricao": "MANILHA 12 t", "capacidade_t": 12},
+    "cintas": {"capacidade_t": 10},
+    "angulo_max_vertical_graus": 45
+  },
+
+  "patolamento": {
+    "camadas": [
+      {"tipo": "chapa", "comprimento_m": 1.5, "largura_m": 1.5, "espessura_m": 0.05, "quantidade": 1,
+       "fm_mpa": 160, "fv_mpa": 95},
+      {"tipo": "dormentes", "comprimento_m": 2.4, "largura_m": 0.25, "espessura_m": 0.25, "quantidade": 8,
+       "orientacao": "y", "fm_mpa": 14, "fv_mpa": 1.5}
+    ],
+    "sapata_diametro_m": 0.6,
+    "metodo_pressao": "auto",
+    "carga_max_patola_kg": 52000,
+    "origem_carga_patola": "informada (valor ilustrativo da demonstração)",
+    "resistencia_solo_kgcm2": 2.5
+  },
+
+  "interferencias": {
+    "folga_obstaculo_m": 1.0,
+    "isolamento_folga_m": 2.0,
+    "giro": {"sentido": "anti-horario", "altura_gancho_m": 18.0},
+    "obstaculos": [
+      {"nome": "Galpão existente", "pos": [-18, 21], "dim": [24, 18, 9]},
+      {"nome": "Torre", "pos": [14.5, 14.5], "dim": [3, 3, 14]}
+    ],
+    "redes": [
+      {"nome": "Rede MT", "p1": [-43, 19.5, 10], "p2": [57, 22.5, 10], "tensao_kv": 13.8,
+       "distancia_seguranca_m": 5.0}
+    ]
+  },
+
+  "local": {
+    "imagem": {"arquivo": "local.png", "m_por_px": 0.1, "px_centro_giro": [430, 420], "rotacao_graus": 0},
+    "norte_graus": 90
+  },
+
+  "classificacao": {"limite_critico_pct": 75, "sobre_area_ocupada": false},
+
+  "posicoes": [
+    {"nome": "Retirada da carreta", "giro_graus": 180, "rot_carga_graus": 90,
+     "apoio": {"tipo": "carreta", "altura_prancha_m": 1.2, "comprimento_prancha_m": 12.0, "rot_graus": 270}},
+    {"nome": "Posicionamento na base", "giro_graus": 77, "rot_carga_graus": 167,
+     "apoio": {"tipo": "bloco", "dim": [4.4, 2.8, 0.6]}}
+  ],
+
+  "consideracoes": {
+    "especificas": ["EXEMPLO DE DEMONSTRAÇÃO: todos os dados são fictícios."],
+    "gerais": ["Distância de segurança da rede: valor ilustrativo — usar o definido pela NR-10 / concessionária."],
+    "responsabilidades": ["—"],
+    "observacoes": []
+  }
+}

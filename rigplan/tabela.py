@@ -141,7 +141,9 @@ class TabelaCarga:
         self.capacidade_nominal_t = d.get("capacidade_nominal_t")
         self.vento_max_ms = d.get("vento_max_ms")
         self.geometria = d.get("geometria", {})
+        self.desenho = d.get("desenho", {})
         base = os.path.dirname(os.path.abspath(path))
+        self.base_dir = base
         self.configuracoes = [Configuracao(self, c, base) for c in d["configuracoes"]]
 
     def config(self, cid=None) -> Configuracao:

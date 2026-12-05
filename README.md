@@ -12,10 +12,13 @@ Tudo é código aberto e roda em Linux, Windows ou Mac — não precisa de AutoC
 
 | Folha | Conteúdo |
 |---|---|
-| 01 | Configuração do equipamento, condições operacionais, acessórios, patolamento, **memorial de cálculo**, **verificações**, revisões e assinaturas |
-| 02… | Uma folha por posição de trabalho (içamento, descarregamento…): **vista de topo** com raio, **vista de corte** no plano da lança (L, ângulo, R, altura) e **vista isométrica** |
-| N-1 | Detalhe de patolamento (planta + isométrica dos dormentes) e amarração (elevação com ângulo das pernas + isométrica) |
-| N | Considerações, responsabilidades, observações e ciência |
+| 01 | Configuração do equipamento, condições operacionais (inclui **classificação rotina/crítico**), acessórios, patolamento em camadas, **memorial de cálculo**, **verificações** (OK / NÃO OK / N/V), revisões e assinaturas |
+| 02… | Uma folha por posição de trabalho: **vista de topo** (com fundo do local, raio de cauda e norte), **vista de corte** no plano da lança e **vista isométrica** |
+| +1 | **Planta de locação**: fundo do local (imagem ou DXF), obstáculos, redes, varredura do giro, raio de cauda, **área de isolamento** (m²), menores distâncias e tabela de interferências |
+| +2 | **Diagrama de alcance** (altura × raio): arcos de cada lança da tabela (contínuo = permitido, tracejado = sem capacidade), ângulos, configuração atual, obstáculos e rede; ao lado, a **tabela de carga** com a célula usada destacada |
+| +3 | Detalhe de patolamento (camadas, área efetiva, σ/τ) e amarração (CG, tração por perna, balancim, tabela de pernas) |
+| +4 | **Classificação e listas de verificação**: rotina × crítico com motivos, conteúdo mínimo NR-18 (resumo), checklist pré-içamento para campo |
+| última | Considerações, responsabilidades, observações e ciência |
 
 As vistas são geradas de um **modelo 3D paramétrico** (chassi, patolas, superestrutura, lança telescópica, moitão, carga, carreta) com **remoção de linhas ocultas** — o DXF só tem linhas, então imprime corretamente em qualquer CAD (inclusive com `monochrome.ctb`).
 
@@ -25,9 +28,11 @@ As vistas são geradas de um **modelo 3D paramétrico** (chassi, patolas, supere
 - Taxa de utilização = peso total / capacidade no raio (tabela de carga) — limite configurável (padrão 80 %)
 - Ângulo da lança = acos((R − x_pé)/L), ou o valor informado da tabela de carga
 - Capacidade do cabo = capacidade por perna × nº de passadas; capacidade do moitão
-- Lingas: ângulo com a vertical, ângulo entre pernas, tração por perna = P / (n · cos β)
+- **Amarração** (`rigplan/amarracao.py`): equilíbrio 3D no gancho (Σ T·u = P) com **CG informado** (`carga.cg`), pernas de comprimento/capacidade/manilha diferentes (`acessorios.pernas`); 4+ pernas = envoltória das combinações de 2 e 3 pernas (hiperestático); **balancim** (`acessorios.balancim`) pela regra da alavanca + lingas superiores; avisa quando uma perna precisa ser encurtada
 - Carga máxima por patola: **informada** (software/tabela do fabricante) **ou calculada** (placa rígida em 4 apoios, girando 360°) se você informar as massas do guindaste em `guindaste.massas`
-- Pressão no solo = carga por patola / área dos dormentes (comparada com a resistência do solo, se informada)
+- **Patolamento em camadas** (`rigplan/patolamento.py`, `patolamento.camadas`): chapa/pranchas/dormentes de cima para baixo; espraiamento a 45° ou área total **só se** a camada passar em flexão (σ = 3qc²/t²) e cisalhamento (τ = 1,5qc/t) com `fm_mpa`/`fv_mpa` informados; dormentes só contam as peças tocadas. Sem tensões admissíveis ou sem laudo do solo a verificação fica **N/V** (não verificada) — nunca é aprovada por omissão
+- **Interferências** (`rigplan/interferencias.py`): lança (cápsula), cabo e carga contra obstáculos em toda a varredura do giro entre posições; raio de cauda × obstáculos; base × obstáculos; redes elétricas (distância **informada** pelo responsável — NR-10/concessionária; sem valor = N/V)
+- **Classificação** (`rigplan/classificacao.py`): rotina × crítico por regras configuráveis (utilização, peso, tandem, rede elétrica, área ocupada, pessoas, NÃO OK)
 - Folga entre moitão e cabeça da lança, vento, validade do plano
 
 > As capacidades vêm **sempre** da tabela de carga do fabricante do guindaste — o programa não inventa capacidade.
@@ -66,6 +71,57 @@ da tabela é reduzido: `v_adm = v_tab · √(1,2 · m_H / A_w)`. Com `operacao.v
 o programa compara com o vento corrigido. **Confira a fórmula no manual do fabricante do
 guindaste** — se ele tiver diagrama/cálculo próprio, ele prevalece.
 
+## Planta do local, obstáculos e redes
+
+```json
+"interferencias": {
+  "folga_obstaculo_m": 1.0, "isolamento_folga_m": 2.0,
+  "giro": {"sentido": "anti-horario", "altura_gancho_m": 18.0},
+  "obstaculos": [{"nome": "Galpão", "pos": [-18, 21], "dim": [24, 18, 9], "rot_graus": 0, "z0": 0}],
+  "redes": [{"nome": "Rede MT", "p1": [-43, 19.5, 10], "p2": [57, 22.5, 10], "tensao_kv": 13.8,
+             "distancia_seguranca_m": 5.0}]
+},
+"local": {
+  "imagem": {"arquivo": "local.png", "m_por_px": 0.1, "px_centro_giro": [430, 420], "rotacao_graus": 0},
+  "dxf": {"arquivo": "planta.dxf", "unidade": "mm", "ponto_centro_giro": [125000, 48000],
+          "rotacao_graus": 0, "camadas": ["EDIFICACOES", "VIAS"]},
+  "norte_graus": 90
+}
+```
+
+Coordenadas em metros no referencial do guindaste: origem no centro de giro, X para a frente
+do chassi, Z para cima. A imagem pode ser um print do Google Earth/satélite ou planta
+escaneada (meça a escala em m/pixel); o DXF pode ser a planta do cliente. `rotacao_graus` é o
+ângulo da frente do chassi medido na imagem/planta (anti-horário). `sentido` do giro:
+`menor`, `horario` ou `anti-horario`. **A distância de segurança da rede elétrica é dado de
+entrada** (NR-10 vigente / concessionária) — o programa não a assume.
+
+## Desenho real do guindaste (blocos DXF ou malhas 3D)
+
+O modelo paramétrico pode ser trocado pelos desenhos reais da frota:
+
+```bash
+python -m rigplan modelo-blocos exemplos/tsl_pmc_0002_25.json guindastes/meu_guindaste_blocos.dxf --stl
+```
+
+Isso gera um DXF com os blocos `CHASSI_TOPO`, `CHASSI_LATERAL`, `SUPER_TOPO`, `SUPER_LATERAL`,
+`LANCA_BASE_TOPO/LATERAL`, `LANCA_PONTA_TOPO/LATERAL` e `MOITAO_LATERAL` já preenchidos com o
+modelo atual e com a origem marcada (camada `ORIGEM`, que não vai para o plano). Abra no
+AutoCAD, substitua o conteúdo de cada bloco pelo desenho real (os blocos de guindaste que
+você já usa) **mantendo origem e eixos**, e aponte no plano ou na tabela de carga:
+
+```json
+"desenho": {"blocos_dxf": "meu_guindaste_blocos.dxf", "unidade": "mm",
+            "malhas": {"chassi": "chassi.stl", "superestrutura": "super.stl", "moitao": "moitao.stl"},
+            "unidade_malhas": "mm"}
+```
+
+Blocos são usados nas vistas de topo e de corte (bloco que faltar continua paramétrico; o
+chassi lateral só entra com a lança alinhada ao chassi ±15°). Malhas STL/OBJ (exportadas do
+SolidWorks/Inventor/SketchUp etc., mesmas origens, Z para cima) entram em **todas** as vistas,
+inclusive a isométrica, com remoção de linhas ocultas. As seções intermediárias da lança
+telescópica são sempre desenhadas pelo programa.
+
 ## Uso
 
 ```bash
@@ -76,20 +132,30 @@ pip install -r requirements.txt
 python -m rigplan exemplos/tsl_pmc_0002_25.json -o saida
 ```
 
+```bash
+python -m rigplan exemplos/demo/demo_recursos.json -o saida_demo
+```
+
+O segundo é um **exemplo de demonstração com dados fictícios** (guindaste, tabela, local e
+distâncias inventados) que usa todos os recursos: balancim com CG excêntrico, chapa + dormentes
+verificados, obstáculos, rede elétrica, fundo de imagem, giro anti-horário.
+
 Opcional: `--librecad` também gera um PDF pelo LibreCAD (`apt install librecad`), útil para conferir que os DXF abrem num CAD real.
 
 O código de saída é `2` se alguma verificação der **NÃO OK**.
 
 ## Fazendo um plano novo
 
-Copie `exemplos/tsl_pmc_0002_25.json` e altere:
+Copie `exemplos/tsl_pmc_0002_25.json` (ou o demo) e altere:
 
 - `plano` — número, revisão, data, cliente, local, responsáveis, empresa/logo
-- `guindaste` — modelo, capacidade, base de apoio, contrapeso, lança, moitão, cabo, vento; `geometria` ajusta o desenho (comprimento do chassi, eixos, altura do pé da lança, seções)
-- `operacao` — raio, capacidade no raio (tabela de carga), ângulo da lança (opcional)
-- `carga` — peso, geometria (caixas e cilindros) e pontos de içamento
-- `acessorios` — lingas, manilhas, cintas, pesos
-- `patolamento` — dormentes e carga por patola (ou `guindaste.massas` para calcular)
+- `guindaste` — modelo, lança, moitão, cabo; `geometria` ajusta o desenho; `desenho` para blocos/malhas reais
+- `operacao` — raios, tabela de carga e configuração, ângulo da lança (opcional), `vento_previsto_ms`
+- `carga` — peso, `cg`, geometria (caixas e cilindros), pontos de içamento, `vento` (área, cw)
+- `acessorios` — lingas, `pernas` (por ponto), `balancim`, manilhas, cintas, pesos
+- `patolamento` — `camadas` (ou `dormente`), sapata, carga por patola (ou `guindaste.massas`), `resistencia_solo_kgcm2` (laudo)
+- `interferencias`, `local` — obstáculos, redes, giro, fundo da planta
+- `classificacao` — `limite_critico_pct`, `peso_critico_t`, `tandem`, `sobre_area_ocupada`, `icamento_pessoas`, `outros`, `forcar_critico`
 - `posicoes` — uma folha por posição: giro da lança, rotação da carga, apoio (`solo`, `carreta`, `bloco`)
 - `consideracoes` — textos da última folha
 
@@ -97,16 +163,23 @@ Copie `exemplos/tsl_pmc_0002_25.json` e altere:
 
 ```
 rigplan/
-  calc.py     cálculos e verificações
-  tabela.py   tabelas de carga digitais e seleção de guindaste
-  vento.py    área exposta e vento admissível
-  geom.py     sólidos 3D, projeções e remoção de linhas ocultas
-  modelo.py   modelos paramétricos (guindaste, patola, carga, carreta)
-  desenho.py  primitivas DXF (moldura, tabelas, cotas)
-  folhas.py   montagem das folhas
-  gerar.py    CLI, DXF e PDF
+  calc.py           cálculos e verificações
+  tabela.py         tabelas de carga digitais e seleção de guindaste
+  vento.py          área exposta e vento admissível
+  amarracao.py      lingas: equilíbrio 3D, CG excêntrico, balancim
+  patolamento.py    camadas de patolamento (45° / área total verificada)
+  interferencias.py obstáculos, redes, raio de cauda, varredura, isolamento
+  classificacao.py  rotina × crítico, NR-18 (resumo), checklist pré-içamento
+  local.py          fundo da planta (imagem / DXF), seta de norte
+  blocos.py         blocos DXF reais, malhas STL/OBJ, modelo de blocos
+  geom.py           sólidos 3D, projeções e remoção de linhas ocultas
+  modelo.py         modelos paramétricos (guindaste, patola, carga, carreta)
+  desenho.py        primitivas DXF (moldura, tabelas, cotas)
+  folhas.py         folhas de dados, posições, detalhes, considerações
+  folhas_extra.py   locação, diagrama de alcance, checklist
+  gerar.py          CLI, DXF e PDF
 guindastes/   tabelas de carga da frota (JSON + CSV)
-exemplos/     plano de exemplo (PMC-0002.25) e saída gerada
+exemplos/     plano PMC-0002.25 + demo/ (fictício) e saídas geradas
 tests/        testes automáticos (python -m pytest)
 ```
 

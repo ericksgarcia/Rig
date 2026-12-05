@@ -24,7 +24,14 @@ class Check:
     item: str
     valor: str
     limite: str
-    ok: bool
+    ok: bool | None   # None = não verificado (falta dado)
+
+
+def status(ok):
+    """(texto, layer) do status de uma verificação."""
+    if ok is None:
+        return "N/V", "NV"
+    return ("OK", "OK") if ok else ("NÃO OK", "NOK")
 
 
 @dataclass
@@ -58,7 +65,10 @@ class Resultado:
     carga_patola_origem: str = ""
     area_patolamento_cm2: float = 0
     pressao_solo: float = 0
+    pressao_area_total: float = 0
+    camadas: list = field(default_factory=list)
     validade: date | None = None
+    amarracao: object = None
     tabela_carga: object = None
     config_carga: object = None
     checks: list = field(default_factory=list)
@@ -82,21 +92,6 @@ def _add_months(d: date, m: int) -> date:
     mo += 1
     import calendar
     return date(y, mo, min(d.day, calendar.monthrange(y, mo)[1]))
-
-
-def geometria_lingas(pontos, comprimento):
-    """Gancho acima do centroide dos pontos de içamento. Retorna
-    (altura do gancho acima dos pontos, ângulo máx. perna-vertical, ângulo entre pernas)."""
-    cx = sum(p[0] for p in pontos) / len(pontos)
-    cy = sum(p[1] for p in pontos) / len(pontos)
-    ztop = max(p[2] for p in pontos)
-    rmax = max(math.hypot(p[0] - cx, p[1] - cy) for p in pontos)
-    if rmax >= comprimento:
-        raise ValueError("lingas curtas demais para os pontos de içamento")
-    # altura definida pela perna mais aberta (pontos no mesmo nível)
-    h = math.sqrt(comprimento ** 2 - rmax ** 2)
-    beta = math.degrees(math.asin(rmax / comprimento))
-    return (cx, cy, ztop + h), h, beta, 2 * beta
 
 
 def reacoes_patolas(cfg, peso_total_carga, raio, base_x, base_y, passos=360):
@@ -141,9 +136,13 @@ def calcular(cfg, base_dir=".") -> Resultado:
     r.peso_peca = float(carga["peso_kg"])
     r.peso_moitao = float(g["moitao"]["peso_kg"])
     r.peso_acessorios = sum(float(i.get("peso_kg", 0)) * int(i.get("quantidade", 1)) for i in ac.get("itens", []))
+    from .amarracao import resolver
+    r.amarracao = resolver(cfg, r.peso_peca)
+    if r.amarracao.peso_balancim:
+        r.peso_acessorios += r.amarracao.peso_balancim
     r.peso_total = r.peso_peca + r.peso_moitao + r.peso_acessorios
-    mem.append(f"Peso total = peça + moitão + acessórios = {fmt(r.peso_peca)} + {fmt(r.peso_moitao)} + "
-               f"{fmt(r.peso_acessorios)} = {fmt(r.peso_total)} kg")
+    mem.append(f"Peso total = peça + moitão + acessórios{' (c/ balancim)' if r.amarracao.peso_balancim else ''} = "
+               f"{fmt(r.peso_peca)} + {fmt(r.peso_moitao)} + {fmt(r.peso_acessorios)} = {fmt(r.peso_total)} kg")
 
     # --- capacidade / utilização -----------------------------------------
     _capacidade(cfg, r, base_dir)
@@ -185,51 +184,18 @@ def calcular(cfg, base_dir=".") -> Resultado:
     r.checks.append(Check("Capacidade no raio ≤ nominal", fmt(r.capacidade_raio, 0, "kg"), f"≤ {fmt(nom, 0)} kg",
                           r.capacidade_raio <= nom))
 
-    # --- lingas ------------------------------------------------------------
-    lg = ac["lingas"]
-    pts = carga["pontos_icamento"]
-    _, r.altura_lingas, r.angulo_perna_vertical, r.angulo_entre_pernas = geometria_lingas(pts, float(lg["comprimento_m"]))
-    n_pernas = int(ac.get("n_pernas", len(pts)))
-    r.n_pernas_efetivas = int(ac.get("n_pernas_efetivas", n_pernas if n_pernas <= 2 else 2))
-    cosb = math.cos(math.radians(r.angulo_perna_vertical))
-    r.tracao_perna = r.peso_peca / (r.n_pernas_efetivas * cosb)
-    r.capacidade_perna_linga = float(lg["capacidade_por_perna_t"]) * 1000
-    mem.append(f"Lingas: β = asen(r/L) = {fmt(r.angulo_perna_vertical)}° com a vertical "
-               f"(ângulo entre pernas {fmt(r.angulo_entre_pernas)}°)")
-    mem.append(f"Tração/perna = P / (n·cos β) = {fmt(r.peso_peca)} / ({r.n_pernas_efetivas} × {fmt(cosb, 3)}) "
-               f"= {fmt(r.tracao_perna)} kg")
-    r.checks.append(Check("Tração por perna de linga", fmt(r.tracao_perna, 0, "kg"),
-                          f"≤ {fmt(r.capacidade_perna_linga, 0)} kg", r.tracao_perna <= r.capacidade_perna_linga))
-    lim_ang = float(ac.get("angulo_max_vertical_graus", 45))
-    r.checks.append(Check("Ângulo perna × vertical", fmt(r.angulo_perna_vertical, 1, "°"), f"≤ {fmt(lim_ang, 0)}°",
-                          r.angulo_perna_vertical <= lim_ang))
-    for nome in ("manilhas", "cintas"):
-        it = ac.get(nome)
-        if it and it.get("capacidade_t"):
-            capm = float(it["capacidade_t"]) * 1000
-            r.checks.append(Check(f"Capacidade {nome}", fmt(capm, 0, "kg"), f"≥ {fmt(r.tracao_perna, 0)} kg",
-                                  capm >= r.tracao_perna))
+    # --- amarração -----------------------------------------------------------
+    _amarracao(cfg, r)
 
     # --- patolamento -------------------------------------------------------
     bx, by = (float(v) for v in g["base_apoio_m"])
-    if "massas" in g:
+    if g.get("massas"):
         r.carga_patola, giro = reacoes_patolas(cfg, r.peso_total, R, bx, by)
         r.carga_patola_origem = f"calculada (placa rígida, pior giro {giro:.0f}°)"
     else:
         r.carga_patola = float(pt["carga_max_patola_kg"])
         r.carga_patola_origem = pt.get("origem_carga_patola", "informada (fabricante/software)")
-    d = pt["dormente"]
-    r.area_patolamento_cm2 = float(d["comprimento_cm"]) * float(d["largura_cm"]) * int(d["quantidade_por_patola"])
-    r.pressao_solo = r.carga_patola / r.area_patolamento_cm2
-    mem.append(f"Carga máx. por patola = {fmt(r.carga_patola, 0)} kg ({r.carga_patola_origem})")
-    mem.append(f"Área = {d['quantidade_por_patola']} × {fmt(float(d['comprimento_cm']), 0)} × "
-               f"{fmt(float(d['largura_cm']), 0)} = {fmt(r.area_patolamento_cm2, 0)} cm²")
-    mem.append(f"Pressão no solo = {fmt(r.carga_patola, 0)} / {fmt(r.area_patolamento_cm2, 0)} = "
-               f"{fmt(r.pressao_solo, 2)} kg/cm²")
-    if pt.get("resistencia_solo_kgcm2"):
-        adm = float(pt["resistencia_solo_kgcm2"])
-        r.checks.append(Check("Pressão no solo", fmt(r.pressao_solo, 2, "kg/cm²"), f"≤ {fmt(adm, 2)} kg/cm²",
-                              r.pressao_solo <= adm))
+    _patolamento(cfg, r)
 
     # --- vento ---------------------------------------------------------------
     _vento(cfg, r)
@@ -306,6 +272,100 @@ def _capacidade(cfg, r, base_dir):
     r.capacidade_raio_min = min(por_raio["raio_min_m"])
     r.capacidade_raio = min(r.capacidade_raio_max, r.capacidade_raio_min)
     r.fonte_capacidade = " + ".join(fontes)
+
+
+def _patolamento(cfg, r):
+    from . import patolamento as PT
+
+    pt = cfg["patolamento"]
+    mem = r.memorial
+    camadas = PT.camadas_cfg(pt)
+    metodo = pt.get("metodo_pressao", "auto")
+    sap = float(pt.get("sapata_diametro_m", 0.6))
+    r.camadas, (dx, dy), r.pressao_solo = PT.calcular(r.carga_patola, sap, camadas, metodo)
+    r.area_patolamento_cm2 = dx * dy * 1e4
+    r.pressao_area_total = r.carga_patola / (camadas[-1].rigida[0] * camadas[-1].rigida[1] * 1e4)
+    mem.append(f"Carga máx. por patola = {fmt(r.carga_patola, 0)} kg ({r.carga_patola_origem}); sapata Ø {fmt(sap, 2)} m")
+    for i, c in enumerate(camadas, 1):
+        txt = (f"Camada {i} ({c.descricao}): σ = {fmt(c.sigma_mpa, 2)} MPa, τ = {fmt(c.tau_mpa, 2)} MPa")
+        if c.verificada is None:
+            txt += " — sem tensões admissíveis (fm, fv): não verificada"
+        else:
+            txt += f" (adm. {fmt(float(c.fm_mpa), 1)} / {fmt(float(c.fv_mpa), 1)} MPa)"
+        mem.append(txt + f"; área adotada {fmt(c.adotada[0], 2)} x {fmt(c.adotada[1], 2)} m ({c.metodo})")
+        r.checks.append(PT_check(c, i))
+    mem.append(f"Pressão no solo = {fmt(r.carga_patola, 0)} / {fmt(r.area_patolamento_cm2, 0)} cm² = "
+               f"{fmt(r.pressao_solo, 2)} kg/cm²  (área total dos dormentes daria {fmt(r.pressao_area_total, 2)})")
+    if pt.get("resistencia_solo_kgcm2"):
+        adm = float(pt["resistencia_solo_kgcm2"])
+        org = pt.get("origem_resistencia_solo", "")
+        r.checks.append(Check("Pressão no solo" + (f" ({org})" if org else ""), fmt(r.pressao_solo, 2, "kg/cm²"),
+                              f"≤ {fmt(adm, 2)} kg/cm²", r.pressao_solo <= adm))
+    else:
+        r.checks.append(Check("Resistência do solo (laudo)", fmt(r.pressao_solo, 2, "kg/cm²"), "informar", None))
+
+
+def PT_check(c, i):
+    nome = f"Flexão/cisalh. camada {i}"
+    if c.verificada is None:
+        return Check(nome, f"{fmt(c.sigma_mpa, 1)} / {fmt(c.tau_mpa, 2)} MPa", "informar fm, fv", None)
+    return Check(nome, f"{fmt(c.sigma_mpa, 1)} / {fmt(c.tau_mpa, 2)} MPa",
+                 f"≤ {fmt(float(c.fm_mpa), 1)} / {fmt(float(c.fv_mpa), 1)}", c.verificada)
+
+
+def _amarracao(cfg, r):
+    ac = cfg["acessorios"]
+    am = r.amarracao
+    mem = r.memorial
+    inf, sup = am.inferiores, am.superiores
+    principais = sup if sup else inf
+    r.altura_lingas = float(am.gancho[2] - max(p.ponto[2] for p in inf))
+    r.tracao_perna = max(p.tracao_kg for p in inf)
+    r.capacidade_perna_linga = min(p.capacidade_kg for p in inf)
+    r.angulo_perna_vertical = max(p.angulo_vertical for p in principais)
+    r.angulo_entre_pernas = am.angulo_entre_pernas("superior" if sup else "inferior")
+    n = len(inf)
+    if am.tipo == "balancim":
+        r.n_pernas_efetivas = n
+        mem.append(f"Balancim {fmt(am.balancim['comprimento'], 2)} m ({fmt(am.peso_balancim, 0)} kg): pernas "
+                   f"inferiores verticais, carga dividida pela posição do CG; lingas superiores "
+                   f"a {fmt(r.angulo_perna_vertical)}° da vertical")
+    else:
+        r.n_pernas_efetivas = n if n <= 3 else 2
+        cgtxt = f"CG em ({fmt(am.cg[0], 2)}; {fmt(am.cg[1], 2)}) m"
+        if am.envoltoria:
+            mem.append(f"Lingas: {n} pernas, {cgtxt}; hiperestático — tração = envoltória das combinações "
+                       f"de 2 e 3 pernas (conservador)")
+        else:
+            mem.append(f"Lingas: {n} pernas, {cgtxt}; equilíbrio no gancho Σ T·u = P")
+    for i, p in enumerate(am.pernas, 1):
+        nome = f"Perna {i}" + (" (sup.)" if p.nivel == "superior" else "")
+        mem.append(f"{nome}: β = {fmt(p.angulo_vertical)}°, comprimento {fmt(p.comprimento_necessario, 2)} m "
+                   f"(nominal {fmt(p.comprimento_nominal, 2)}), T = {fmt(p.tracao_kg, 0)} kg")
+        r.checks.append(Check(f"Tração {nome.lower()}", fmt(p.tracao_kg, 0, "kg"), f"≤ {fmt(p.capacidade_kg, 0)} kg",
+                              p.tracao_kg <= p.capacidade_kg))
+        if p.manilha_t:
+            capm = float(p.manilha_t) * 1000
+            r.checks.append(Check(f"Manilha {nome.lower()}", fmt(capm, 0, "kg"), f"≥ {fmt(p.tracao_kg, 0)} kg",
+                                  capm >= p.tracao_kg))
+        if p.comprimento_necessario > p.comprimento_nominal + 0.02:
+            r.checks.append(Check(f"Comprimento {nome.lower()}", fmt(p.comprimento_nominal, 2, "m"),
+                                  f"≥ {fmt(p.comprimento_necessario, 2)} m", False))
+    for a in am.avisos:
+        mem.append(f"Ajuste: {a}")
+    lim_ang = float(ac.get("angulo_max_vertical_graus", 45))
+    r.checks.append(Check("Ângulo perna × vertical", fmt(r.angulo_perna_vertical, 1, "°"), f"≤ {fmt(lim_ang, 0)}°",
+                          r.angulo_perna_vertical <= lim_ang))
+    bal = ac.get("balancim")
+    if bal and bal.get("capacidade_t"):
+        capb = float(bal["capacidade_t"]) * 1000
+        r.checks.append(Check("Capacidade do balancim", fmt(capb, 0, "kg"), f"≥ {fmt(r.peso_peca, 0)} kg",
+                              capb >= r.peso_peca))
+    cin = ac.get("cintas")
+    if cin and cin.get("capacidade_t"):
+        capc = float(cin["capacidade_t"]) * 1000
+        r.checks.append(Check("Capacidade das cintas", fmt(capc, 0, "kg"), f"≥ {fmt(r.tracao_perna, 0)} kg",
+                              capc >= r.tracao_perna))
 
 
 def _vento(cfg, r):

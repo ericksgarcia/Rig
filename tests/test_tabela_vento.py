@@ -130,7 +130,9 @@ def test_exemplo_usa_tabela():
     assert r.capacidade_raio == 19000
     assert r.fonte_capacidade.startswith("TABELA SANY STC800T5")
     assert round(r.utilizacao, 1) == 72.4
-    assert all(c.ok for c in r.checks)
+    assert all(c.ok is not False for c in r.checks)
+    # sem fm/fv e sem laudo: verificações ficam N/V (None), nunca aprovadas por omissão
+    assert any(c.ok is None for c in r.checks)
 
 
 def test_capacidade_informada_maior_que_tabela_vale_tabela():
@@ -179,7 +181,7 @@ def test_gera_plano(tmp_path):
     from rigplan.gerar import gerar
     res = gerar(os.path.join(RAIZ, "exemplos", "tsl_pmc_0002_25.json"), str(tmp_path))
     assert (tmp_path / "PMC-0002.25.pdf").exists()
-    assert len(list(tmp_path.glob("*.dxf"))) == 5
+    assert len(list(tmp_path.glob("*.dxf"))) == 8
     assert res.vento_admissivel <= res.vento_tabela
     import pymupdf
     assert pymupdf.open(str(tmp_path / "PMC-0002.25.pdf"))[0].get_images(), "logo não renderizado"

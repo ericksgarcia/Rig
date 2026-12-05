@@ -48,22 +48,42 @@ def dormentes_scene(cx, cy, d, layer=L_SOLO, orient="x") -> Scene:
     return sc
 
 
-def patola_scene(px, py, ybeam_from, d, z_beam, layer=L_GUI) -> Scene:
-    """Viga de patola de y=ybeam_from até py, macaco e sapata sobre dormentes."""
-    h_d = d.get("altura_cm", 20) / 100
+def camadas_scene(camadas, cx, cy, layer=L_SOLO) -> tuple[Scene, float]:
+    """Empilha as camadas de patolamento (lista de cima para baixo) a partir do solo.
+    Retorna (cena, cota do topo)."""
     sc = Scene()
+    z = 0.0
+    for c in reversed(camadas):
+        n = c.quantidade if c.tipo != "chapa" else 1
+        w = c.largura
+        for i in range(n):
+            off = (i - (n - 1) / 2) * w
+            if c.orientacao == "x":
+                sc.add(box((cx - c.comprimento / 2, cy + off - w / 2, z), (c.comprimento, w, c.espessura), layer,
+                           nseg=2))
+            else:
+                sc.add(box((cx + off - w / 2, cy - c.comprimento / 2, z), (w, c.comprimento, c.espessura), layer))
+        z += c.espessura
+    return sc, z
+
+
+def patola_scene(px, py, ybeam_from, camadas, z_beam, sapata_r=0.3, layer=L_GUI) -> Scene:
+    """Viga de patola de y=ybeam_from até py, macaco e sapata sobre o patolamento."""
+    sc, h_d = camadas_scene(camadas, px, py)
     y0, y1 = sorted((ybeam_from, py))
     sc.add(box((px - 0.22, y0, z_beam), (0.44, y1 - y0, 0.38), layer, nseg=3))
     sc.add(cylinder((px, py, z_beam + 0.55), (px, py, h_d + 0.12), 0.16, layer, n=14))
-    sc.add(cylinder((px, py, h_d + 0.12), (px, py, h_d), 0.32, layer, n=20))
-    sc.add(dormentes_scene(px, py, d, orient="x"))
+    sc.add(cylinder((px, py, h_d + 0.12), (px, py, h_d), sapata_r, layer, n=20))
     return sc
 
 
 def chassi_scene(cfg) -> Scene:
     g = geo_cfg(cfg)
     gc = cfg["guindaste"]
-    d = cfg["patolamento"]["dormente"]
+    from .patolamento import camadas_cfg
+    pt = cfg["patolamento"]
+    camadas = camadas_cfg(pt)
+    sap_r = float(pt.get("sapata_diametro_m", 0.6)) / 2
     xr, xf, W = g["chassi_x_tras"], g["chassi_x_frente"], g["largura"]
     rr = g["roda_raio"]
     sc = Scene()
@@ -84,7 +104,7 @@ def chassi_scene(cfg) -> Scene:
     xc = g["patola_centro_x"]
     for sx in (-1, 1):
         for sy in (-1, 1):
-            sc.add(patola_scene(xc + sx * bx / 2, sy * by / 2, sy * (W / 2 - 0.1), d, 1.05))
+            sc.add(patola_scene(xc + sx * bx / 2, sy * by / 2, sy * (W / 2 - 0.1), camadas, 1.05, sap_r))
     return sc
 
 
@@ -200,6 +220,27 @@ def lingas_scene(pts_world, hook) -> Scene:
     sc = Scene()
     for p in pts_world:
         sc.line(hook, p, L_ACESS, max_seg=0.4)
+    return sc
+
+
+def amarracao_scene(am, rot_deg=0.0, origem=(0, 0, 0)) -> Scene:
+    """Pernas (e balancim) da amarração, do referencial local da carga para o mundo."""
+    R = rot_z(rot_deg)
+    o = np.asarray(origem, float)
+    T = lambda p: R @ np.asarray(p, float) + o
+    sc = Scene()
+    for p in am.pernas:
+        sc.line(T(p.topo), T(p.ponto), L_ACESS, max_seg=0.4)
+    if am.balancim:
+        e0, e1 = am.balancim["topo"]
+        zb, hb = am.balancim["zb"], am.balancim["hb"]
+        a, b = T(e0), T(e1)
+        axis = b - a
+        L = float(np.linalg.norm(axis))
+        ext = 0.15
+        u = axis / L
+        sc.add(obox(a - u * ext + np.array([0, 0, hb / 2]), u, (0, 0, 1), L + 2 * ext, 0.25, hb, L_ACESS,
+                    nseg=max(1, int(L / 0.8))))
     return sc
 
 

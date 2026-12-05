@@ -79,7 +79,10 @@
 
   "patolamento": {
     "material": "DORMENTES",
-    "dormente": {"comprimento_cm": 140, "largura_cm": 20, "altura_cm": 20, "quantidade_por_patola": 4},
+    "dormente": {"comprimento_cm": 140, "largura_cm": 20, "altura_cm": 20, "quantidade_por_patola": 4,
+                 "orientacao": "x", "fm_mpa": null, "fv_mpa": null},
+    "sapata_diametro_m": 0.6,
+    "metodo_pressao": "auto",
     "carga_max_patola_kg": 47970,
     "origem_carga_patola": "informada (tabela/software do fabricante)",
     "resistencia_solo_kgcm2": null

@@ -12,7 +12,7 @@ import subprocess
 import sys
 
 from . import folhas as F
-from .calc import Check, calcular, fmt
+from .calc import Check, calcular, fmt, status
 from .modelo import MOITAO_ALTURA
 
 
@@ -67,6 +67,8 @@ def gerar(cfg_path, outdir, librecad=False):
     if logo and not os.path.isabs(logo):
         logo = os.path.normpath(os.path.join(base_dir, logo))
     res = calcular(cfg, base_dir)
+    from . import blocos
+    res.desenho = blocos.carregar(cfg, base_dir, res.tabela_carga)
 
     posicoes = cfg.get("posicoes") or [{"nome": "Içamento", "giro_graus": 180}]
     # folga entre moitão e cabeça da lança em cada posição
@@ -75,17 +77,40 @@ def gerar(cfg_path, outdir, librecad=False):
         _, info = F.cena_posicao(cfg, res, pos)
         folga = info["tip"][2] - 0.42 - (info["hook_z"] + MOITAO_ALTURA)
         folga_min = folga if folga_min is None else min(folga_min, folga)
+        zg = ((cfg.get("interferencias") or {}).get("giro") or {}).get("altura_gancho_m")
+        if zg is not None:  # gancho elevado durante o giro
+            folga_min = min(folga_min, info["tip"][2] - 0.42 - (float(zg) + MOITAO_ALTURA))
     lim = float(cfg["operacao"].get("folga_min_moitao_m", 1.0))
     res.checks.append(Check("Folga moitão × cabeça da lança", fmt(folga_min, 2, "m"), f"≥ {fmt(lim, 1)} m",
                             folga_min >= lim))
 
-    n = 3 + len(posicoes)
-    sheets = [F.folha_dados(cfg, res, 1, n, logo)]
-    for i, pos in enumerate(posicoes):
-        fpos, _ = F.folha_posicao(cfg, res, pos, 2 + i, n, logo)
+    # interferências, isolamento e classificação
+    from . import folhas_extra as FX
+    from .classificacao import classificar
+    from .interferencias import analisar
+    an = analisar(cfg, res, posicoes, lambda pos: F.cena_posicao(cfg, res, pos))
+    for r in an.resultados:
+        rot = {"obstáculo": "Interferência", "cauda": "Raio de cauda ×", "base": "Base ×",
+               "rede": "Rede elétrica"}[r.tipo]
+        res.checks.append(Check(f"{rot} {r.nome}", fmt(r.distancia, 2, "m"),
+                                "informar (NR-10)" if r.tipo == "rede" and r.exigido is None
+                                else (f"≥ {fmt(r.exigido, 2)} m" if r.tipo != "base" else "> 0 (sem sobreposição)"),
+                                r.ok))
+    res.analise = an
+    res.classificacao = classificar(cfg, res, an)
+
+    n = 6 + len(posicoes)
+    k = 1
+    sheets = [F.folha_dados(cfg, res, k, n, logo)]
+    for pos in posicoes:
+        k += 1
+        fpos, _ = F.folha_posicao(cfg, res, pos, k, n, logo, an, base_dir)
         sheets.append(fpos)
-    sheets.append(F.folha_detalhes(cfg, res, n - 1, n, logo))
-    sheets.append(F.folha_consideracoes(cfg, res, n, n, logo))
+    sheets.append(FX.folha_locacao(cfg, res, an, posicoes, k + 1, n, logo, base_dir))
+    sheets.append(FX.folha_alcance(cfg, res, an, posicoes, k + 2, n, logo))
+    sheets.append(F.folha_detalhes(cfg, res, k + 3, n, logo))
+    sheets.append(FX.folha_checklist(cfg, res, *res.classificacao, k + 4, n, logo))
+    sheets.append(F.folha_consideracoes(cfg, res, k + 5, n, logo))
 
     os.makedirs(outdir, exist_ok=True)
     nome = cfg["plano"]["numero"].replace("/", "-")
@@ -104,7 +129,9 @@ def gerar(cfg_path, outdir, librecad=False):
         print("  ", s)
     print("Verificações:")
     for c in res.checks:
-        print(f"   [{'OK ' if c.ok else 'NOK'}] {c.item}: {c.valor} (limite {c.limite})")
+        print(f"   [{status(c.ok)[0]:^6}] {c.item}: {c.valor} (limite {c.limite})")
+    crit, mot = res.classificacao
+    print("Classificação:", "CRÍTICO" if crit else "ROTINA", *(f"\n   - {m}" for m in mot))
     print("Arquivos:", pdf, *dxfs, sep="\n   ")
     return res
 
@@ -155,10 +182,46 @@ def main_selecionar(argv):
     return 0
 
 
+def main_modelo_blocos(argv):
+    from . import blocos
+    from . import modelo as M
+
+    ap = argparse.ArgumentParser(prog="python -m rigplan modelo-blocos",
+                                 description="Gera DXF-modelo da biblioteca de blocos (e STL das partes) a partir "
+                                             "do modelo paramétrico, para substituir pelos desenhos reais")
+    ap.add_argument("plano", help="JSON do plano (geometria do guindaste)")
+    ap.add_argument("saida", help="DXF de saída, ex.: guindastes/meu_guindaste_blocos.dxf")
+    ap.add_argument("--stl", action="store_true", help="também grava chassi.stl, superestrutura.stl e moitao.stl")
+    a = ap.parse_args(argv)
+    with open(a.plano, encoding="utf-8") as fh:
+        cfg = json.load(fh)
+    res = calcular(cfg, os.path.dirname(os.path.abspath(a.plano)))
+    blocos.gerar_modelo_blocos(cfg, res, a.saida)
+    print("Modelo de blocos:", a.saida)
+    if a.stl:
+        import numpy as np
+
+        from .geom import Scene
+        pasta = os.path.dirname(os.path.abspath(a.saida))
+        sup, _ = M.superestrutura_scene(cfg, res, 0.0, 2.0)
+        so = Scene()
+        so.faces = [f for f in sup.faces if f.layer == M.L_GUI]
+        ch = Scene()
+        ch.faces = [f for f in M.chassi_scene(cfg).faces if f.layer != M.L_SOLO]
+        for nome, sc in (("chassi", ch), ("superestrutura", so),
+                         ("moitao", M.moitao_scene(np.zeros(3)))):
+            p = os.path.join(pasta, f"{nome}.stl")
+            blocos.salvar_stl(sc, p)
+            print("STL (m):", p)
+    return 0
+
+
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
     if argv and argv[0] == "selecionar":
         sys.exit(main_selecionar(argv[1:]))
+    if argv and argv[0] == "modelo-blocos":
+        sys.exit(main_modelo_blocos(argv[1:]))
     ap = argparse.ArgumentParser(description="Gerador de Plano de Movimentação de Carga (rigging)")
     ap.add_argument("config", help="arquivo JSON do plano")
     ap.add_argument("-o", "--saida", default="saida")
@@ -168,7 +231,7 @@ def main(argv=None):
         res = gerar(a.config, a.saida, a.librecad)
     except ValueError as e:
         sys.exit(f"ERRO: {e}")
-    sys.exit(0 if all(c.ok for c in res.checks) else 2)
+    sys.exit(2 if any(c.ok is False for c in res.checks) else 0)
 
 
 if __name__ == "__main__":

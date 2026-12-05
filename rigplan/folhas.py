@@ -6,8 +6,9 @@ import textwrap
 
 import numpy as np
 
+from . import blocos as B
 from . import modelo as M
-from .calc import Check, fmt
+from .calc import Check, fmt, status
 from .desenho import A3, M_IN, Folha
 from .geom import Scene, View, extents2d, hidden_line, render
 
@@ -26,8 +27,8 @@ def cena_posicao(cfg, res, pos):
     hook_xy = np.array([R * math.cos(a), R * math.sin(a)])
     apoio = pos.get("apoio", {"tipo": "solo"})
     rot = float(pos.get("rot_carga_graus", giro + 90))
-    pts_l = np.array(cfg["carga"]["pontos_icamento"], float)
-    c_l = pts_l[:, :2].mean(axis=0)
+    am = res.amarracao
+    c_l = am.gancho[:2]
     Rz = np.array([[math.cos(math.radians(rot)), -math.sin(math.radians(rot))],
                    [math.sin(math.radians(rot)), math.cos(math.radians(rot))]])
     org_xy = hook_xy - Rz @ c_l
@@ -45,11 +46,102 @@ def cena_posicao(cfg, res, pos):
         base_z = float(dz)
     origem = np.array([org_xy[0], org_xy[1], base_z])
     carga, pts_w = M.carga_scene(cfg, origem, rot)
-    hook_z = max(p[2] for p in pts_w) + res.altura_lingas
+    hook_z = float(origem[2] + am.gancho[2])
     sup, info = M.superestrutura_scene(cfg, res, giro, hook_z)
-    sc.add(M.chassi_scene(cfg)).add(sup).add(carga).add(M.lingas_scene(pts_w, info["hook"]))
-    info.update(hook_z=hook_z, base_z=base_z, pts=pts_w, giro=giro, R=R)
-    return sc, info
+    bib, malhas = getattr(res, "desenho", (None, {}))
+    partes = {"chassi": Scene(), "patolamento": Scene(), "super": Scene(), "lanca": Scene(), "moitao": Scene()}
+    for fc in M.chassi_scene(cfg).faces:
+        partes["patolamento" if fc.layer == M.L_SOLO else "chassi"].faces.append(fc)
+    for fc in sup.faces:
+        {M.L_GUI: partes["super"], M.L_LAN: partes["lanca"]}.get(fc.layer, partes["moitao"]).faces.append(fc)
+    sc.wires += sup.wires
+    # malhas 3D reais substituem o modelo paramétrico
+    from .geom import rot_z
+    if "chassi" in malhas:
+        partes["chassi"] = B.malha_scene(*malhas["chassi"], M.L_GUI)
+    if "superestrutura" in malhas:
+        partes["super"] = B.malha_scene(*malhas["superestrutura"], M.L_GUI, R=rot_z(giro))
+    if "moitao" in malhas:
+        partes["moitao"] = B.malha_scene(*malhas["moitao"], M.L_ACESS, t=info["hook"])
+    from .interferencias import obstaculos_scene
+    sc.add(carga).add(M.amarracao_scene(am, rot, origem))
+    verts = {tuple(np.round(p, 4)) for fc in carga.faces for p in fc.pts}
+    info.update(hook_z=hook_z, base_z=base_z, pts=pts_w, giro=giro, R=R, partes=partes, resto=sc,
+                obstaculos=obstaculos_scene(cfg),
+                carga_vertices=[np.array(v) for v in verts])
+    full = Scene()
+    full.wires = list(sc.wires)
+    full.faces = list(sc.faces)
+    for prt in partes.values():
+        full.add(prt)
+    return full, info
+
+
+def cena_sem(info, excluir=(), lanca_ate=None, obstaculos=True):
+    """Cena da posição sem as partes substituídas por blocos DXF."""
+    sc = Scene()
+    sc.faces, sc.wires = list(info["resto"].faces), list(info["resto"].wires)
+    if obstaculos:
+        sc.add(info["obstaculos"])
+    for nome, prt in info["partes"].items():
+        if nome in excluir:
+            continue
+        if nome == "lanca" and lanca_ate is not None:
+            piv, u = np.asarray(info["pivot"]), np.asarray(info["u"])
+            lo, hi = lanca_ate
+            fs = [fc for fc in prt.faces
+                  if not ((lo is not None and ((fc.pts - piv) @ u).max() <= lo + 0.01)
+                          or (hi is not None and ((fc.pts - piv) @ u).min() >= hi - 0.01))]
+            sc.faces += fs
+        else:
+            sc.add(prt)
+    return sc
+
+
+def blocos_vista(cfg, res, info, tipo):
+    """Decide quais blocos usar numa vista ('topo' ou 'lateral'). Retorna (excluir, lanca_ate, inserir(f,T,k))."""
+    bib, _ = getattr(res, "desenho", (None, {}))
+    if bib is None:
+        return (), None, lambda f, T, k, v: None
+    g = info["giro"]
+    th = res.angulo_lanca
+    L = float(cfg["guindaste"]["comprimento_lanca_m"])
+    lr = float(M.geo_cfg(cfg)["lanca_retraida_m"])
+    excluir, ins = [], []
+    lo = hi = None
+    suf = "TOPO" if tipo == "topo" else "LATERAL"
+    if tipo == "topo":
+        if bib.tem("CHASSI_TOPO"):
+            excluir.append("chassi"); ins.append(("CHASSI_TOPO", (0, 0, 0), 0.0, 1, 1))
+        if bib.tem("SUPER_TOPO"):
+            excluir.append("super"); ins.append(("SUPER_TOPO", (0, 0, 0), g, 1, 1))
+        c = math.cos(math.radians(th))
+        if bib.tem("LANCA_BASE_TOPO"):
+            lo = bib.comprimento_base() or lr
+            ins.append(("LANCA_BASE_TOPO", info["pivot"], g, c, 1))
+        if bib.tem("LANCA_PONTA_TOPO"):
+            hi = L - 0.7
+            ins.append(("LANCA_PONTA_TOPO", info["tip"], g, c, 1))
+    else:
+        cg = -math.cos(math.radians(g))   # componente do eixo do chassi na direita da vista
+        if bib.tem("CHASSI_LATERAL") and abs(cg) >= math.cos(math.radians(15)):
+            excluir.append("chassi"); ins.append(("CHASSI_LATERAL", (0, 0, 0), 0.0, math.copysign(1, cg), 1))
+        if bib.tem("SUPER_LATERAL"):
+            excluir.append("super"); ins.append(("SUPER_LATERAL", (0, 0, 0), 0.0, -1, 1))
+        if bib.tem("LANCA_BASE_LATERAL"):
+            lo = bib.comprimento_base() or lr
+            ins.append(("LANCA_BASE_LATERAL", info["pivot"], 180 - th, 1, -1))
+        if bib.tem("LANCA_PONTA_LATERAL"):
+            hi = L - 0.7
+            ins.append(("LANCA_PONTA_LATERAL", info["tip"], 180 - th, 1, -1))
+        if bib.tem("MOITAO_LATERAL"):
+            excluir.append("moitao"); ins.append(("MOITAO_LATERAL", info["hook"], 0.0, 1, 1))
+
+    def inserir(f, T, k, v):
+        for nome, p3, rot, sx, sy in ins:
+            layer = "LANCA" if nome.startswith("LANCA") else ("ACESSORIOS" if nome.startswith("MOITAO") else "GUINDASTE")
+            bib.inserir(f, nome, T(v.p2(p3)), k, rot, sx, sy, layer)
+    return tuple(excluir), (lo, hi) if (lo or hi) else None, inserir
 
 
 def circulo_raio(R, z=0.02, n=96):
@@ -75,11 +167,50 @@ def encaixar(itens, caixa, margem=8.0, escalas=ESCALAS):
     return s, k, centro_caixa, ref
 
 
-def vista(f: Folha, sc: Scene, view: View, caixa, titulo, escalas=ESCALAS, extra_ext=None):
+def _clip_seg(a, b, x0, y0, x1, y1):
+    """Liang–Barsky: recorta o segmento ab (mm) na caixa; None se fora."""
+    a, b = np.asarray(a, float), np.asarray(b, float)
+    d = b - a
+    t0, t1 = 0.0, 1.0
+    for p, q in ((-d[0], a[0] - x0), (d[0], x1 - a[0]), (-d[1], a[1] - y0), (d[1], y1 - a[1])):
+        if abs(p) < 1e-12:
+            if q < 0:
+                return None
+        else:
+            t = q / p
+            if p < 0:
+                t0 = max(t0, t)
+            else:
+                t1 = min(t1, t)
+    if t0 > t1:
+        return None
+    return a + d * t0, a + d * t1
+
+
+def vista(f: Folha, sc: Scene, view: View, caixa, titulo, escalas=ESCALAS, extra_ext=None, fundo=None,
+          depois=None, ignorar_ext=("REDE", "OBSTACULO")):
+    """Desenha a cena na caixa. fundo(T, k) é chamado antes (imagem/planta do local) e
+    depois(T, k) após as linhas (blocos DXF). Camadas em ignorar_ext não definem a escala
+    (redes e obstáculos distantes) e são recortadas pela caixa."""
     itens = hidden_line(render(sc, view))
-    ext_itens = itens if extra_ext is None else itens + extra_ext
+    base = [it for it in itens if it[-1] not in ignorar_ext] or itens
+    ext_itens = base if extra_ext is None else base + extra_ext
     s, k, o, ref = encaixar(ext_itens, caixa, escalas=escalas)
-    T = f.desenha_itens(itens, o, k, ref)
+    o, ref = np.asarray(o, float), np.asarray(ref, float)
+    T = lambda p: o + (np.asarray(p, float) - ref) * k
+    if fundo:
+        fundo(T, k)
+    cx0, cy0, cx1, cy1 = caixa[0] + 1, caixa[1] + 1, caixa[2] - 1, caixa[3] - 7
+    for it in itens:
+        if it[0] == "face":
+            f.desenha_itens([it], o, k, ref)
+            continue
+        _, a, b, layer = it
+        c = _clip_seg(T(a), T(b), cx0, cy0, cx1, cy1)
+        if c is not None:
+            f.line(c[0], c[1], layer)
+    if depois:
+        depois(T, k)
     f.text(f"{titulo}  —  ESC. 1:{s}", caixa[0] + 2.5, caixa[3] - 4, h=2.5, align="L")
     return T, k, view
 
@@ -128,6 +259,8 @@ def folha_dados(cfg, res, folha_n, n_folhas, logo):
         ["PESO TOTAL A SER MOVIMENTADO:", f"{fmt(res.peso_total, 1)}  ({fmt(res.peso_total / 1000, 1)} t)", "KG"],
         ["TAXA DE UTILIZAÇÃO:", fmt(res.utilizacao, 1), "%"],
         ["MARGEM DE CAPACIDADE:", fmt(res.margem, 1), "%"],
+        ["CLASSIFICAÇÃO DO IÇAMENTO:", ("CRÍTICO" if res.classificacao[0] else "ROTINA")
+         if getattr(res, "classificacao", None) else "—", ""],
         ["ÁREA EXPOSTA AO VENTO (Ap × cw):", f"{fmt(res.area_vento, 1)} m²  ({fmt(res.razao_area, 2)} m²/t)", ""],
         ["VENTO ADMISSÍVEL (TABELA / CORRIGIDO):", f"{fmt(res.vento_tabela, 1)} / {fmt(res.vento_admissivel, 1)}", "M/S"],
     ]
@@ -148,7 +281,7 @@ def folha_dados(cfg, res, folha_n, n_folhas, logo):
     # verificações
     linhas = []
     for c in res.checks:
-        linhas.append([c.item, c.valor, c.limite, ("OK" if c.ok else "NÃO OK", "OK" if c.ok else "NOK")])
+        linhas.append([c.item, c.valor, c.limite, status(c.ok)])
     y = f.tabela(x, y, [74, 46, 50, 28], linhas, titulo="VERIFICAÇÕES", h=4.6, txt_h=1.9,
                  aligns=["L", "C", "C", "C"])
     if y > M_IN + 1:
@@ -157,15 +290,12 @@ def folha_dados(cfg, res, folha_n, n_folhas, logo):
     # coluna direita
     x = xm
     cols = [86, 56, 56]
-    d = pt["dormente"]
-    t4 = [
-        ["EQUIPAMENTO:", g["modelo"], ""],
-        ["CARGA MÁXIMA POR PATOLA:", fmt(res.carga_patola, 0), "KG"],
-        ["MATERIAL DE PATOLAMENTO:", f"{pt['material']}: {fmt(d['comprimento_cm'], 0)}x{fmt(d['largura_cm'], 0)}", "CM"],
-        ["QUANTIDADE POR PATOLA:", str(d["quantidade_por_patola"]), "UNIDADES"],
-        ["ÁREA DE PATOLAMENTO:", fmt(res.area_patolamento_cm2, 0), "CM²"],
-        ["RESISTÊNCIA MÍNIMA EXIGIDA DO TERRENO:", fmt(res.pressao_solo, 2), "KG/CM²"],
-    ]
+    t4 = [["EQUIPAMENTO:", g["modelo"], ""],
+          ["CARGA MÁXIMA POR PATOLA:", fmt(res.carga_patola, 0), "KG"]]
+    for i, c in enumerate(res.camadas, 1):
+        t4.append([f"PATOLAMENTO — CAMADA {i}:", c.descricao.upper(), c.metodo.upper()])
+    t4 += [["ÁREA EFETIVA NO SOLO:", fmt(res.area_patolamento_cm2, 0), "CM²"],
+           ["RESISTÊNCIA MÍNIMA EXIGIDA DO TERRENO:", fmt(res.pressao_solo, 2), "KG/CM²"]]
     y = f.tabela(x, H - M_IN - 17, cols, t4, titulo="4- PATOLAMENTO")
     # memorial
     f.rect(x, y - 5.2, W - M_IN, y, "TABELA")
@@ -181,7 +311,7 @@ def folha_dados(cfg, res, folha_n, n_folhas, logo):
     f.text(f"Validade do plano: {res.validade.strftime('%d/%m/%Y')} (emissão {p['data']}, "
            f"{p.get('validade_meses', 12)} meses)", x + 2, yy, h=1.9, align="L")
     yy -= 3.4
-    if any(not c.ok for c in res.checks):
+    if any(c.ok is False for c in res.checks):
         f.text("ATENÇÃO: existem verificações NÃO OK — não executar sem revisão do plano.",
                x + 2, yy, h=2.1, align="L", layer="NOK")
         yy -= 3.4
@@ -243,7 +373,7 @@ def folha_dados(cfg, res, folha_n, n_folhas, logo):
 # ----------------------------------------------------------------------------
 # folhas de posição (vistas topo / corte / isométrica)
 # ----------------------------------------------------------------------------
-def folha_posicao(cfg, res, pos, folha_n, n_folhas, logo):
+def folha_posicao(cfg, res, pos, folha_n, n_folhas, logo, analise=None, base_dir="."):
     f = Folha()
     nome = pos.get("nome", "")
     f.moldura(TITULO, cfg, folha_n, n_folhas, titulo_direita=f"POSIÇÃO: {nome.upper()}", logo=logo)
@@ -261,7 +391,16 @@ def folha_posicao(cfg, res, pos, folha_n, n_folhas, logo):
     circ = circulo_raio(R)
     circ_items = render(circ, v)
     caixa = (M_IN, ymid, xm, ytop)
-    T, k, _ = vista(f, sc, v, caixa, "VISTA DE TOPO", extra_ext=circ_items)
+    exc, lan, ins = blocos_vista(cfg, res, info, "topo")
+    sc_top = cena_sem(info, exc, lan)
+    from . import local as LC
+    T, k, _ = vista(f, sc_top, v, caixa, "VISTA DE TOPO", extra_ext=circ_items,
+                    fundo=lambda T, k: LC.desenha_fundo(f, cfg, base_dir, T, k, caixa),
+                    depois=lambda T, k: ins(f, T, k, v))
+    if analise is not None and analise.raio_cauda:
+        c0 = T((0, 0))
+        f.msp.add_circle(tuple(c0), analise.raio_cauda * k, dxfattribs={"layer": "ISOLAMENTO"})
+    LC.seta_norte(f, cfg, caixa[2] - 12, caixa[3] - 16)
     c = T(v.p2((0, 0, 0)))
     f.msp.add_circle(tuple(c), R * k, dxfattribs={"layer": "RAIO"})
     hk = T(v.p2(info["hook"]))
@@ -281,7 +420,9 @@ def folha_posicao(cfg, res, pos, folha_n, n_folhas, logo):
     # --- vista de corte (plano da lança) ---------------------------------------
     v = View.elevation(info["giro"] + 180)
     caixa = (M_IN, M_IN, xm, ymid)
-    T, k, _ = vista(f, sc, v, caixa, "VISTA DE CORTE (PLANO DA LANÇA)")
+    exc, lan, ins = blocos_vista(cfg, res, info, "lateral")
+    T, k, _ = vista(f, cena_sem(info, exc, lan, obstaculos=False), v, caixa, "VISTA DE CORTE (PLANO DA LANÇA)",
+                    depois=lambda T, k: ins(f, T, k, v))
     piv, tip = T(v.p2(info["pivot"])), T(v.p2(info["tip"]))
     L = float(cfg["guindaste"]["comprimento_lanca_m"])
     f.cota(tip, piv, 9, f"L = {fmt(L, 1)} m") if tip[0] < piv[0] else f.cota(piv, tip, 9, f"L = {fmt(L, 1)} m")
@@ -307,7 +448,7 @@ def folha_posicao(cfg, res, pos, folha_n, n_folhas, logo):
     # --- isométrica -------------------------------------------------------------
     az = float(pos.get("iso_azimute_graus", info["giro"] - 135))
     v = View.iso(az, 30)
-    sc_iso = Scene().add(circulo_raio(R)).add(sc)
+    sc_iso = Scene().add(circulo_raio(R)).add(cena_sem(info, obstaculos=False))
     caixa = (xm, M_IN + 18, W - M_IN, ytop)
     vista(f, sc_iso, v, caixa, "VISTA ISOMÉTRICA")
     # notas
@@ -331,59 +472,92 @@ def folha_detalhes(cfg, res, folha_n, n_folhas, logo):
     f.line((M_IN, ymid), (W - M_IN, ymid), "MOLDURA")
     f.line((xm, M_IN + 18), (xm, ytop), "MOLDURA")
     pt = cfg["patolamento"]
-    d = pt["dormente"]
+    camadas = res.camadas
+    sap = float(pt.get("sapata_diametro_m", 0.6))
     # cena patola isolada
-    sc = Scene()
-    sc.add(M.dormentes_scene(0, 0, d, orient="x"))
-    hd = d.get("altura_cm", 20) / 100
     from .geom import box, cylinder
+    sc, hd = M.camadas_scene(camadas, 0, 0)
     sc.add(cylinder((0, 0, hd + 1.0), (0, 0, hd + 0.12), 0.16, M.L_GUI, n=16))
-    sc.add(cylinder((0, 0, hd + 0.12), (0, 0, hd), 0.32, M.L_GUI, n=24))
+    sc.add(cylinder((0, 0, hd + 0.12), (0, 0, hd), sap / 2, M.L_GUI, n=24))
     sc.add(box((-0.22, -1.2, hd + 1.0), (0.44, 1.2 + 0.2, 0.38), M.L_GUI, nseg=2))
     v = View.top()
-    T, k, _ = vista(f, sc, v, (M_IN, ymid, xm, ytop), "PATOLA — PLANTA", escalas=[10, 15, 20, 25, 30, 40, 50])
-    lc, lw = d["comprimento_cm"] / 100, d["largura_cm"] / 100
-    n = int(d["quantidade_por_patola"])
-    a, b = T((-lc / 2, -n * lw / 2)), T((lc / 2, -n * lw / 2))
-    f.cota(a, b, -8, f"{fmt(lc, 2)} m")
-    a, b = T((lc / 2, -n * lw / 2)), T((lc / 2, n * lw / 2))
-    f.cota(a, b, -8, f"{fmt(n * lw, 2)} m")
-    f.text(f"{n:02d} {pt['material']} DE {fmt(d['comprimento_cm'], 0)} x {fmt(d['largura_cm'], 0)} cm POR PATOLA",
-           M_IN + 4, ymid + 9, h=2.2, align="L")
-    f.text(f"CARGA MÁX. POR PATOLA: {fmt(res.carga_patola, 0)} kg — PRESSÃO NO SOLO: {fmt(res.pressao_solo, 2)} kg/cm²",
-           M_IN + 4, ymid + 5, h=2.2, align="L")
+    T, k, _ = vista(f, sc, v, (M_IN, ymid + 6 + 4 * (len(camadas) + 1), xm, ytop), "PATOLA — PLANTA",
+                    escalas=[10, 15, 20, 25, 30, 40, 50])
+    base = camadas[-1]
+    bx_, by_ = base.comprimento, base.largura * (base.quantidade if base.tipo != "chapa" else 1)
+    if base.orientacao != "x":
+        bx_, by_ = by_, bx_
+    a, b = T((-bx_ / 2, -by_ / 2)), T((bx_ / 2, -by_ / 2))
+    f.cota(a, b, -8, f"{fmt(bx_, 2)} m")
+    a, b = T((bx_ / 2, -by_ / 2)), T((bx_ / 2, by_ / 2))
+    f.cota(a, b, -8, f"{fmt(by_, 2)} m")
+    # área efetiva adotada no solo (tracejada)
+    ex, ey = base.adotada if base.orientacao == "x" else base.adotada[::-1]
+    p0, p1 = T((-ex / 2, -ey / 2)), T((ex / 2, ey / 2))
+    f.msp.add_lwpolyline([(p0[0], p0[1]), (p1[0], p0[1]), (p1[0], p1[1]), (p0[0], p1[1])], close=True,
+                         dxfattribs={"layer": "RAIO"})
+    f.leader((p1[0], (p0[1] + p1[1]) / 2), (p1[0] + 22, p1[1] + 8), f"ÁREA EFETIVA {fmt(ex, 2)} x {fmt(ey, 2)} m")
+    yy = ymid + 5 + 4 * (len(camadas) + 1)
+    for i, c in enumerate(camadas, 1):
+        f.text(f"CAMADA {i}: {c.descricao.upper()} — σ {fmt(c.sigma_mpa, 1)} MPa / τ {fmt(c.tau_mpa, 2)} MPa — "
+               f"{c.metodo.upper()}", M_IN + 4, yy, h=2.0, align="L", width=xm - M_IN - 8)
+        yy -= 4
+    f.text(f"CARGA MÁX. POR PATOLA: {fmt(res.carga_patola, 0)} kg — PRESSÃO NO SOLO: {fmt(res.pressao_solo, 2)} kg/cm²"
+           f"  (ÁREA TOTAL: {fmt(res.pressao_area_total, 2)})", M_IN + 4, yy, h=2.1, align="L", width=xm - M_IN - 8)
     v = View.iso(-60, 30)
     T, k, _ = vista(f, sc, v, (M_IN, M_IN, xm, ymid), "PATOLA — ISOMÉTRICA", escalas=[10, 15, 20, 25, 30, 40, 50])
 
     # amarração
-    pts_l = np.array(cfg["carga"]["pontos_icamento"], float)
-    carga, pts = M.carga_scene(cfg, np.zeros(3), 0)
-    c = pts_l.mean(axis=0)
-    hook = np.array([c[0], c[1], pts_l[:, 2].max() + res.altura_lingas])
-    sc = Scene().add(carga).add(M.lingas_scene(pts, hook)).add(M.moitao_scene(hook))
+    am = res.amarracao
+    carga, _ = M.carga_scene(cfg, np.zeros(3), 0)
+    hook = am.gancho
+    sc = Scene().add(carga).add(M.amarracao_scene(am)).add(M.moitao_scene(hook))
+    inf = am.inferiores
+    pts_l = np.array([p.ponto for p in inf])
     spread = pts_l[:, :2].max(axis=0) - pts_l[:, :2].min(axis=0)
     right = 0 if spread[0] >= spread[1] else 90
     v = View.elevation(right)
-    T, k, _ = vista(f, sc, v, (xm, ymid, W - M_IN, ytop), "AMARRAÇÃO — ELEVAÇÃO",
-                    escalas=[10, 15, 20, 25, 30, 40, 50, 75, 100])
-    hk = T(v.p2(hook))
-    p2s = sorted((T(v.p2(p)) for p in pts), key=lambda q: q[0])
-    pl, pr = p2s[0], p2s[-1]
-    f.cota(hk, pr, 9, f"{fmt(cfg['acessorios']['lingas']['comprimento_m'], 1)} m")
-    a_l = math.degrees(math.atan2(pl[1] - hk[1], pl[0] - hk[0]))
-    a_r = math.degrees(math.atan2(pr[1] - hk[1], pr[0] - hk[0]))
-    a0, a1 = sorted(((a_l) % 360, (a_r) % 360))
-    f.cota_angulo(hk, 0.45 * np.linalg.norm(pr - hk), a0, a1, f"{fmt(res.angulo_entre_pernas, 1)}°")
+    caixa_el = (xm, ymid, W - M_IN, ytop)
+    T, k, _ = vista(f, sc, v, caixa_el, "AMARRAÇÃO — ELEVAÇÃO", escalas=[10, 15, 20, 25, 30, 40, 50, 75, 100])
+    principais = am.superiores or inf
+    hk = T(v.p2(principais[0].topo))
+    p2s = sorted(((T(v.p2(p.ponto)), p) for p in principais), key=lambda q: q[0][0])
+    (pl, _), (pr, perna_r) = p2s[0], p2s[-1]
+    f.cota(hk, pr, 9, f"{fmt(perna_r.comprimento_necessario, 2)} m")
+    a_l = math.degrees(math.atan2(pl[1] - hk[1], pl[0] - hk[0])) % 360
+    a_r = math.degrees(math.atan2(pr[1] - hk[1], pr[0] - hk[0])) % 360
+    a0, a1 = sorted((a_l, a_r))
+    if a1 - a0 > 1:
+        f.cota_angulo(hk, 0.45 * np.linalg.norm(pr - hk), a0, a1, f"{fmt(res.angulo_entre_pernas, 1)}°")
+    # CG
+    zcg = am.cg[2] if cfg["carga"].get("cg") and len(cfg["carga"]["cg"]) > 2 else float(np.mean(pts_l[:, 2]))
+    cgp = T(v.p2((am.cg[0], am.cg[1], zcg)))
+    f.msp.add_circle(tuple(cgp), 2.2, dxfattribs={"layer": "COTAS"})
+    f.line(cgp - [3.2, 0], cgp + [3.2, 0], "COTAS")
+    f.line(cgp - [0, 3.2], cgp + [0, 3.2], "COTAS")
+    f.text("CG", cgp[0] + 3, cgp[1] - 3.5, h=2.0, align="L", layer="COTAS")
+    # rótulo de tração em cada perna
+    for i, p in enumerate(am.pernas, 1):
+        m2 = T(v.p2(p.topo + (p.ponto - p.topo) * (0.7 if p.nivel == "superior" else 0.5)))
+        f.text(f"T{i}={fmt(p.tracao_kg / 1000, 2)} t", m2[0] + 1.5, m2[1], h=1.8, align="L", layer="ACESSORIOS")
     lg = cfg["acessorios"]["lingas"]
-    cap_tot = float(lg["capacidade_por_perna_t"]) * int(lg["quantidade"])
     f.leader((pl + hk) / 2, (pl + hk) / 2 + [-30, 12],
-             f"{int(lg['quantidade']):02d} {lg['descricao']} x {fmt(lg['comprimento_m'], 1)} m\n"
-             f"CAPACIDADE TOTAL: {fmt(cap_tot, 1)} t")
-    f.text(f"TRAÇÃO POR PERNA: {fmt(res.tracao_perna, 0)} kg  (β = {fmt(res.angulo_perna_vertical, 1)}° c/ vertical)",
+             f"{len(inf):02d} PERNAS — {lg['descricao']}\nCAP. POR PERNA: {fmt(res.capacidade_perna_linga / 1000, 1)} t")
+    if am.tipo == "balancim":
+        f.text(f"BALANCIM {fmt(am.balancim['comprimento'], 2)} m — {fmt(am.peso_balancim, 0)} kg",
+               xm + 4, ymid + 9, h=2.1, align="L")
+    f.text(f"TRAÇÃO MÁX.: {fmt(res.tracao_perna, 0)} kg  (β máx. = {fmt(res.angulo_perna_vertical, 1)}° c/ vertical)",
            xm + 4, ymid + 5, h=2.1, align="L")
     v = View.iso(-60, 28)
-    vista(f, sc, v, (xm, M_IN + 18, W - M_IN, ymid), "AMARRAÇÃO — ISOMÉTRICA",
+    vista(f, sc, v, (xm + 92, M_IN + 18, W - M_IN, ymid), "AMARRAÇÃO — ISOMÉTRICA",
           escalas=[10, 15, 20, 25, 30, 40, 50, 75, 100])
+    linhas = [[f"{i}{' sup.' if p.nivel == 'superior' else ''}", fmt(p.angulo_vertical, 1) + "°",
+               fmt(p.comprimento_necessario, 2), fmt(p.tracao_kg, 0), fmt(p.capacidade_kg, 0)]
+              for i, p in enumerate(am.pernas, 1)]
+    nrows = len(linhas) + 1
+    f.tabela(xm + 3, M_IN + 22 + nrows * 4.2, [14, 14, 20, 20, 20],
+             [["PERNA", "β", "COMPR. m", "TRAÇÃO kg", "CAP. kg"]] + linhas, h=4.2, txt_h=1.7,
+             aligns=["C"] * 5)
     return f
 
 
