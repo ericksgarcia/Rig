@@ -1,0 +1,117 @@
+{
+  "plano": {
+    "numero": "PMC-0002.25",
+    "revisao": "0",
+    "data": "08/11/2025",
+    "validade_meses": 12,
+    "cliente": "ITAMINAS",
+    "local": "MINERAÇÃO ITAMINAS",
+    "area": "PÁTIO DO MANGABA",
+    "descricao": "IÇAMENTO, CARREGAMENTO E DESCARREGAMENTO DE BRITADOR",
+    "elaborador": {"nome": "JOÃO PEDRO RODRIGUES", "cargo": "SUPERVISOR DE RIGGING"},
+    "aprovador": {"nome": "LUCAS JÚNIO DA SILVA FREITAS", "cargo": "ENG. MECÂNICO"},
+    "revisoes": [
+      {"rev": 0, "data": "08/11/2025", "resp": "JOÃO PEDRO", "descricao": "EMISSÃO INICIAL"}
+    ],
+    "empresa": {
+      "nome": "Transportes Sarzedo Ltda.",
+      "sigla": "TSL",
+      "endereco": "R. Campos Elíseos, 371, B. Brasília, Sarzedo - MG",
+      "telefone": "Tel.: (+55) 31 3577-9548",
+      "email": "lucas.freitas@tslsolucoes.com.br",
+      "site": "www.transportestsl.com.br",
+      "logo": "../assets/logo.png"
+    }
+  },
+
+  "guindaste": {
+    "modelo": "SANY STC800T5",
+    "capacidade_nominal_t": 80,
+    "base_apoio_m": [7.7, 6.3],
+    "contrapeso_t": 15,
+    "comprimento_lanca_m": 21.9,
+    "acessorio": "N/A",
+    "moitao": {"peso_kg": 595, "capacidade_t": 55, "roldanas": 4},
+    "cabo": {"capacidade_perna_kg": 5000, "passadas": 4},
+    "vento_admissivel_ms": 9.9,
+    "geometria": {
+      "chassi_x_tras": -4.3,
+      "chassi_x_frente": 9.4,
+      "largura": 2.75,
+      "eixos_x": [7.9, 6.3, -1.3, -2.8],
+      "pe_lanca_z": 3.0,
+      "lanca_retraida_m": 11.5,
+      "lanca_secoes": 5
+    }
+  },
+
+  "operacao": {
+    "raio_max_m": 11.0,
+    "raio_min_m": 11.0,
+    "capacidade_raio_max_kg": 19000,
+    "capacidade_raio_min_kg": 19000,
+    "angulo_lanca_graus": 63.3,
+    "limite_utilizacao_pct": 80,
+    "folga_min_moitao_m": 1.0
+  },
+
+  "carga": {
+    "descricao": "BRITADOR",
+    "peso_kg": 13000,
+    "geometria": [
+      {"tipo": "caixa", "dim": [1.8, 2.0, 1.3], "pos": [0, 0, 0]},
+      {"tipo": "cilindro", "eixo": "x", "diametro": 2.0, "comprimento": 2.0, "pos": [0, 0, 2.3],
+       "aletas": true, "furo_diametro": 0.9}
+    ],
+    "pontos_icamento": [[0, -1.13, 2.3], [0, 1.13, 2.3]]
+  },
+
+  "acessorios": {
+    "fornecimento": "TSL",
+    "lingas": {"descricao": "LINGA DE CORRENTE Ø19 mm", "comprimento_m": 4.0, "quantidade": 2,
+               "capacidade_por_perna_t": 8.0},
+    "n_pernas": 2,
+    "itens": [{"descricao": "Linga de corrente Ø19 x 4 m", "quantidade": 2, "peso_kg": 79.2}],
+    "manilhas": null,
+    "cintas": null,
+    "angulo_max_vertical_graus": 45
+  },
+
+  "patolamento": {
+    "material": "DORMENTES",
+    "dormente": {"comprimento_cm": 140, "largura_cm": 20, "altura_cm": 20, "quantidade_por_patola": 4},
+    "carga_max_patola_kg": 47970,
+    "origem_carga_patola": "informada (tabela/software do fabricante)",
+    "resistencia_solo_kgcm2": null
+  },
+
+  "posicoes": [
+    {"nome": "Içamento sobre carreta", "giro_graus": 180, "rot_carga_graus": 90,
+     "apoio": {"tipo": "carreta", "altura_prancha_m": 1.5, "comprimento_prancha_m": 12.0, "rot_graus": 270}},
+    {"nome": "Descarregamento no pátio", "giro_graus": 200, "rot_carga_graus": 110,
+     "apoio": {"tipo": "solo"}}
+  ],
+
+  "consideracoes": {
+    "especificas": [
+      "Área: a ITAMINAS deverá garantir área para a movimentação da carga livre de qualquer interferência, nivelada e preparada para o patolamento do guindaste, conforme resistência mínima exigida do terreno (ITEM 4 - PATOLAMENTO) deste documento."
+    ],
+    "gerais": [
+      "Plano elaborado com informações fornecidas pelo responsável da TSL Sr. Joester.",
+      "É expressamente proibida a execução de soldas em peças suspensas ou sustentadas pelo guindaste. Atividades deste tipo podem causar danos aos sistemas eletrônicos do equipamento, provocar a parada imediata do guindaste por curto-circuito e colocar a execução da atividade em risco.",
+      "Atividades próximas a redes elétricas: adotar a NR-10.",
+      "É expressamente proibida a utilização de: cordas, pedaços de correias transportadoras, cabos de aço presos com clips, cabos de aço com pernas danificadas, manilhas trincadas e travadas com parafusos, cintas rasgadas, correntes trincadas e sem identificação de capacidade, como acessórios de içamento/amarração das cargas a serem movimentadas.",
+      "É proibido o patolamento do guindaste sem a utilização de pranchas, dormentes ou chapas de patolamento.",
+      "Este plano de movimentação de cargas foi elaborado conforme visita técnica.",
+      "Os planos de movimentação de cargas da Transportes Sarzedo Ltda. não podem ser usados por outras empresas, pois foram elaborados conforme informações técnicas e manuais dos equipamentos de sua frota.",
+      "Os planos de movimentação de cargas possuem validade de 12 meses a partir da data de emissão (folha 1). Passados 30 dias da emissão, o supervisor/técnico deverá realizar nova visita para validar se houve alterações no cenário, peça, equipamento e material de içamento."
+    ],
+    "responsabilidades": [
+      "Os acessórios de içamento são de responsabilidade da TSL, sendo também obrigação da TSL realizar a amarração da carga a ser içada.",
+      "É de responsabilidade do cliente informar a disposição dos pontos de içamento e o centro de gravidade da peça a ser içada.",
+      "A TSL deverá garantir que os pontos de içamento, assim como o centro de gravidade da peça, estejam em conformidade com o projeto enviado ao setor técnico.",
+      "Qualquer alteração física da área, do peso da peça ou do material de içamento deverá ser comunicada à Transportes Sarzedo Ltda. para revisão deste plano. A não comunicação acarreta a anulação deste documento e riscos à execução da atividade aqui planejada."
+    ],
+    "observacoes": []
+  }
+}
