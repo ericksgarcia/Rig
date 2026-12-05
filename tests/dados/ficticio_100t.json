@@ -1,0 +1,9 @@
+{
+  "modelo": "FICTICIO 100T (TESTE)",
+  "capacidade_nominal_t": 100,
+  "situacao": "FICTÍCIA — só para testes automáticos, não usar",
+  "vento_max_ms": 9.0,
+  "configuracoes": [
+    {"id": "CP20", "contrapeso_t": 20, "base_apoio_m": [8.0, 7.0], "tabela_csv": "ficticio_100t_cp20.csv"}
+  ]
+}

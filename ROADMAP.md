@@ -6,13 +6,13 @@ Prioridade: **P1** = segurança/cálculo (maior valor), **P2** = desenho, **P3**
 
 ## P1 — Cálculo e segurança
 
-### 1. Tabela de carga digital + seleção de guindaste
+### 1. Tabela de carga digital + seleção de guindaste — ✅ feito
 - Hoje a capacidade no raio é digitada à mão. Proposta: arquivo por guindaste/configuração (contrapeso, base de patola, lança × raio → capacidade, ângulo, altura da cabeça).
 - Busca automática: dado peso + raio + altura, listar guindastes da frota e configurações que atendem, com a % de utilização (o 3D Lift Plan faz isso com 1.400+ guindastes).
 - Regra conservadora: **sem interpolar para cima** — usar o raio maior / lança mais longa da tabela, como manda o fabricante.
 - Não existe formato aberto padrão de tabela de carga; será um esquema próprio (JSON/CSV), digitado a partir do manual SANY/Liebherr/etc.
 
-### 2. Vento na carga
+### 2. Vento na carga — ✅ feito (fórmula a conferir no manual)
 - Tabelas de carga assumem ~1,2 m² de área exposta por tonelada (EN 13000 / Liebherr). Cargas "leves e grandes" exigem vento admissível menor.
 - Proposta: informar área projetada e coeficiente cw da carga → calcular m²/t e o vento máximo reduzido; alerta quando > 1,2 m²/t.
 - Implementar o "Método 2 – fórmula" do guia Liebherr *Influence of wind on crane operation* (conferir a fórmula no documento antes de usar).

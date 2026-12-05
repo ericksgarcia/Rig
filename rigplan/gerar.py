@@ -26,7 +26,11 @@ def pdf_ezdxf(docs, path):
         backend = pmb.PyMuPdfBackend()
         cfgd = config.Configuration(background_policy=config.BackgroundPolicy.WHITE,
                                     lineweight_scaling=0.6, min_lineweight=0.08)
-        Frontend(RenderContext(doc), backend, config=cfgd).draw_layout(doc.modelspace())
+        ctx = RenderContext(doc)
+        if ctx.document_dir is None:  # documento ainda não salvo: imagens têm caminho absoluto
+            import pathlib
+            ctx.document_dir = pathlib.Path.cwd()
+        Frontend(ctx, backend, config=cfgd).draw_layout(doc.modelspace())
         page = layout.Page(420, 297, layout.Units.mm, margins=layout.Margins.all(0))
         data = backend.get_pdf_bytes(page, settings=layout.Settings(fit_page=False, scale=1))
         out.insert_pdf(pymupdf.open("pdf", data))
@@ -62,7 +66,7 @@ def gerar(cfg_path, outdir, librecad=False):
     logo = cfg["plano"]["empresa"].get("logo")
     if logo and not os.path.isabs(logo):
         logo = os.path.normpath(os.path.join(base_dir, logo))
-    res = calcular(cfg)
+    res = calcular(cfg, base_dir)
 
     posicoes = cfg.get("posicoes") or [{"nome": "Içamento", "giro_graus": 180}]
     # folga entre moitão e cabeça da lança em cada posição
@@ -105,13 +109,65 @@ def gerar(cfg_path, outdir, librecad=False):
     return res
 
 
+def peso_total_plano(cfg):
+    ac = cfg["acessorios"]
+    return (float(cfg["carga"]["peso_kg"]) + float(cfg["guindaste"]["moitao"]["peso_kg"])
+            + sum(float(i.get("peso_kg", 0)) * int(i.get("quantidade", 1)) for i in ac.get("itens", [])))
+
+
+def main_selecionar(argv):
+    from .tabela import carregar_frota, selecionar
+
+    ap = argparse.ArgumentParser(prog="python -m rigplan selecionar",
+                                 description="Seleciona guindaste/configuração/lança da frota para a carga")
+    ap.add_argument("plano", nargs="?", help="JSON do plano (usa peso total e raio dele)")
+    ap.add_argument("--frota", default="guindastes", help="pasta com as tabelas de carga (*.json)")
+    ap.add_argument("--peso", type=float, help="peso total a içar em kg (peça + moitão + acessórios)")
+    ap.add_argument("--raio", type=float, help="raio de trabalho em m")
+    ap.add_argument("--altura", type=float, help="altura mínima do gancho em m (opcional)")
+    ap.add_argument("--limite", type=float, default=None, help="utilização máxima em %% (padrão 80)")
+    ap.add_argument("-n", type=int, default=15, help="quantas opções mostrar")
+    a = ap.parse_args(argv)
+    peso, raio, limite = a.peso, a.raio, a.limite
+    if a.plano:
+        with open(a.plano, encoding="utf-8") as fh:
+            cfg = json.load(fh)
+        peso = peso or peso_total_plano(cfg)
+        raio = raio or float(cfg["operacao"]["raio_max_m"])
+        limite = limite or float(cfg["operacao"].get("limite_utilizacao_pct", 80))
+    if peso is None or raio is None:
+        ap.error("informe o plano ou --peso e --raio")
+    limite = limite or 80.0
+    frota = carregar_frota(a.frota)
+    ops = selecionar(frota, peso, raio, limite, a.altura)
+    print(f"Peso total {fmt(peso, 0)} kg — raio {fmt(raio, 2)} m — limite {fmt(limite, 0)} % — "
+          f"{len(frota)} guindaste(s) na frota")
+    if not ops:
+        print("Nenhuma configuração atende. Verifique raio, peso ou cadastre mais tabelas.")
+        return 2
+    print(f"{'GUINDASTE':<26}{'CONFIG.':<16}{'LANÇA':>7}{'CAPAC. kg':>11}{'UTIL.':>8}{'H CABEÇA':>10}")
+    for o in ops[: a.n]:
+        print(f"{o.tabela.modelo[:25]:<26}{o.config.id[:15]:<16}{fmt(o.lanca, 1):>7}{fmt(o.capacidade_kg, 0):>11}"
+              f"{fmt(o.utilizacao, 1) + ' %':>8}{fmt(o.altura_cabeca, 1) + ' m':>10}")
+    avisos = {o.tabela.modelo: o.tabela.situacao for o in ops if o.tabela.situacao}
+    for m, sit in avisos.items():
+        print(f"  * {m}: {sit}")
+    return 0
+
+
 def main(argv=None):
+    argv = sys.argv[1:] if argv is None else argv
+    if argv and argv[0] == "selecionar":
+        sys.exit(main_selecionar(argv[1:]))
     ap = argparse.ArgumentParser(description="Gerador de Plano de Movimentação de Carga (rigging)")
     ap.add_argument("config", help="arquivo JSON do plano")
     ap.add_argument("-o", "--saida", default="saida")
     ap.add_argument("--librecad", action="store_true", help="também gera PDF pelo LibreCAD (dxf2pdf)")
     a = ap.parse_args(argv)
-    res = gerar(a.config, a.saida, a.librecad)
+    try:
+        res = gerar(a.config, a.saida, a.librecad)
+    except ValueError as e:
+        sys.exit(f"ERRO: {e}")
     sys.exit(0 if all(c.ok for c in res.checks) else 2)
 
 

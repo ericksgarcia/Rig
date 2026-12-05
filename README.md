@@ -32,6 +32,40 @@ As vistas são geradas de um **modelo 3D paramétrico** (chassi, patolas, supere
 
 > As capacidades vêm **sempre** da tabela de carga do fabricante do guindaste — o programa não inventa capacidade.
 
+## Tabela de carga digital e seleção de guindaste
+
+Cada guindaste da frota é um arquivo em `guindastes/` com a tabela do fabricante
+(raio × lança, em t) — veja [guindastes/LEIA-ME.md](guindastes/LEIA-ME.md). No plano:
+
+```json
+"operacao": {"raio_max_m": 11.0, "raio_min_m": 11.0,
+             "tabela_carga": "../guindastes/sany_stc800t5.json", "configuracao": "CP15-B7.7x6.3"}
+```
+
+A capacidade sai da tabela com regra conservadora (raio fora da tabela → próximo raio
+maior; lança intermediária → menor valor das vizinhas; célula vazia → não permitido).
+Se o plano também informar `capacidade_raio_max_kg`, vale o menor dos dois. O programa
+confere se contrapeso e base de apoio do plano são os da tabela.
+
+Para escolher o guindaste:
+
+```bash
+python -m rigplan selecionar exemplos/tsl_pmc_0002_25.json --frota guindastes
+```
+
+```bash
+python -m rigplan selecionar --peso 13753 --raio 11 --altura 15 --frota guindastes
+```
+
+## Vento na carga
+
+A área exposta da peça é calculada pela geometria (maior silhueta girando o vento) ou
+informada em `carga.vento.area_projetada_m2`; o coeficiente de forma vai em `carga.vento.cw`
+(sem ele adota-se 2,4, conservador). Se `A_p·c_w / carga > 1,2 m²/t`, o vento admissível
+da tabela é reduzido: `v_adm = v_tab · √(1,2 · m_H / A_w)`. Com `operacao.vento_previsto_ms`
+o programa compara com o vento corrigido. **Confira a fórmula no manual do fabricante do
+guindaste** — se ele tiver diagrama/cálculo próprio, ele prevalece.
+
 ## Uso
 
 ```bash
@@ -64,12 +98,16 @@ Copie `exemplos/tsl_pmc_0002_25.json` e altere:
 ```
 rigplan/
   calc.py     cálculos e verificações
+  tabela.py   tabelas de carga digitais e seleção de guindaste
+  vento.py    área exposta e vento admissível
   geom.py     sólidos 3D, projeções e remoção de linhas ocultas
   modelo.py   modelos paramétricos (guindaste, patola, carga, carreta)
   desenho.py  primitivas DXF (moldura, tabelas, cotas)
   folhas.py   montagem das folhas
   gerar.py    CLI, DXF e PDF
+guindastes/   tabelas de carga da frota (JSON + CSV)
 exemplos/     plano de exemplo (PMC-0002.25) e saída gerada
+tests/        testes automáticos (python -m pytest)
 ```
 
 Feito com [ezdxf](https://github.com/mozman/ezdxf), [shapely](https://github.com/shapely/shapely) e [PyMuPDF](https://github.com/pymupdf/PyMuPDF). Para editar os DXF sem AutoCAD: [LibreCAD](https://github.com/LibreCAD/LibreCAD) ou [QCAD](https://github.com/qcad/qcad).

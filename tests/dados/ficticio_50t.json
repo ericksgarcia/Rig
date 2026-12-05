@@ -1,0 +1,22 @@
+{
+  "modelo": "FICTICIO 50T (TESTE)",
+  "capacidade_nominal_t": 50,
+  "situacao": "FICTÍCIA — só para testes automáticos, não usar",
+  "vento_max_ms": 9.0,
+  "configuracoes": [
+    {
+      "id": "CP8",
+      "contrapeso_t": 8,
+      "base_apoio_m": [6.0, 6.0],
+      "lancas_m": [10.0, 15.0, 20.0],
+      "raios_m": [3.0, 5.0, 8.0, 10.0, 12.0],
+      "capacidades_t": [
+        [50.0, 40.0, null],
+        [30.0, 28.0, 20.0],
+        [18.0, 17.0, 15.0],
+        [null, 12.0, 11.5],
+        [null, 9.0, 9.5]
+      ]
+    }
+  ]
+}

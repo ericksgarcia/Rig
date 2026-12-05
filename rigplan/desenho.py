@@ -49,15 +49,15 @@ class Folha:
         return self.msp.add_line(tuple(map(float, a)), tuple(map(float, b)), dxfattribs=att)
 
     def rect(self, x0, y0, x1, y1, layer="MOLDURA", lw=None):
-        att = {"layer": layer, "closed": True}
+        att = {"layer": layer}
         if lw is not None:
             att["lineweight"] = lw
-        return self.msp.add_lwpolyline([(x0, y0), (x1, y0), (x1, y1), (x0, y1)], dxfattribs=att)
+        return self.msp.add_lwpolyline([(x0, y0), (x1, y0), (x1, y1), (x0, y1)], close=True, dxfattribs=att)
 
     def text(self, s, x, y, h=2.2, align="L", layer="TEXTO", rot=0.0, color=None, width=None):
         s = str(s)
         if width is not None:  # reduz a altura para caber na largura
-            est = 0.66 * h * len(s)
+            est = 0.8 * h * len(s)
             if est > width:
                 h = max(1.2, h * width / est)
         att = {"layer": layer, "style": "PLANO", "height": h, "rotation": rot}

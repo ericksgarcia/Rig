@@ -120,14 +120,16 @@ def folha_dados(cfg, res, folha_n, n_folhas, logo):
     t2 = [
         ["RAIO MÁXIMO DE TRABALHO:", fmt(op["raio_max_m"], 2), "METROS"],
         ["RAIO MÍNIMO DE TRABALHO:", fmt(op["raio_min_m"], 2), "METROS"],
-        ["CAPACIDADE NO RAIO MÁXIMO:", fmt(op["capacidade_raio_max_kg"], 0), "KG"],
-        ["CAPACIDADE NO RAIO MÍNIMO:", fmt(op["capacidade_raio_min_kg"], 0), "KG"],
+        ["CAPACIDADE NO RAIO MÁXIMO:", fmt(res.capacidade_raio_max, 0), "KG"],
+        ["CAPACIDADE NO RAIO MÍNIMO:", fmt(res.capacidade_raio_min, 0), "KG"],
+        ["FONTE DA CAPACIDADE:", res.fonte_capacidade, ""],
         ["PESO DA PEÇA:", fmt(res.peso_peca, 1), "KG"],
         ["PESO MOITÃO + ACESSÓRIOS:", fmt(res.peso_moitao + res.peso_acessorios, 1), "KG"],
         ["PESO TOTAL A SER MOVIMENTADO:", f"{fmt(res.peso_total, 1)}  ({fmt(res.peso_total / 1000, 1)} t)", "KG"],
         ["TAXA DE UTILIZAÇÃO:", fmt(res.utilizacao, 1), "%"],
         ["MARGEM DE CAPACIDADE:", fmt(res.margem, 1), "%"],
-        ["VELOCIDADE ADMISSÍVEL DO VENTO:", fmt(g["vento_admissivel_ms"], 1), "M/S"],
+        ["ÁREA EXPOSTA AO VENTO (Ap × cw):", f"{fmt(res.area_vento, 1)} m²  ({fmt(res.razao_area, 2)} m²/t)", ""],
+        ["VENTO ADMISSÍVEL (TABELA / CORRIGIDO):", f"{fmt(res.vento_tabela, 1)} / {fmt(res.vento_admissivel, 1)}", "M/S"],
     ]
     y = f.tabela(x, y, cols, t2, titulo="2- CONDIÇÕES OPERACIONAIS")
     man = ac.get("manilhas") or {}

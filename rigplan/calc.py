@@ -34,6 +34,15 @@ class Resultado:
     peso_acessorios: float = 0
     peso_total: float = 0
     capacidade_raio: float = 0
+    fonte_capacidade: str = "informada"
+    capacidade_raio_max: float = 0
+    capacidade_raio_min: float = 0
+    vento_tabela: float = 0
+    vento_admissivel: float = 0
+    area_projetada: float = 0
+    cw: float = 0
+    area_vento: float = 0
+    razao_area: float = 0
     utilizacao: float = 0
     margem: float = 0
     angulo_lanca: float = 0
@@ -50,6 +59,8 @@ class Resultado:
     area_patolamento_cm2: float = 0
     pressao_solo: float = 0
     validade: date | None = None
+    tabela_carga: object = None
+    config_carga: object = None
     checks: list = field(default_factory=list)
     memorial: list = field(default_factory=list)
 
@@ -117,7 +128,7 @@ def reacoes_patolas(cfg, peso_total_carga, raio, base_x, base_y, passos=360):
     return pior, pior_giro
 
 
-def calcular(cfg) -> Resultado:
+def calcular(cfg, base_dir=".") -> Resultado:
     g = cfg["guindaste"]
     op = cfg["operacao"]
     ac = cfg["acessorios"]
@@ -135,7 +146,7 @@ def calcular(cfg) -> Resultado:
                f"{fmt(r.peso_acessorios)} = {fmt(r.peso_total)} kg")
 
     # --- capacidade / utilização -----------------------------------------
-    r.capacidade_raio = min(float(op["capacidade_raio_max_kg"]), float(op["capacidade_raio_min_kg"]))
+    _capacidade(cfg, r, base_dir)
     r.utilizacao = 100 * r.peso_total / r.capacidade_raio
     r.margem = 100 - r.utilizacao
     lim = float(op.get("limite_utilizacao_pct", 80))
@@ -221,11 +232,123 @@ def calcular(cfg) -> Resultado:
                               r.pressao_solo <= adm))
 
     # --- vento ---------------------------------------------------------------
-    if op.get("vento_previsto_ms") is not None:
-        v, vadm = float(op["vento_previsto_ms"]), float(g["vento_admissivel_ms"])
-        r.checks.append(Check("Vento previsto", fmt(v, 1, "m/s"), f"≤ {fmt(vadm, 1)} m/s", v <= vadm))
+    _vento(cfg, r)
 
     # --- validade -------------------------------------------------------------
     emissao = _date(cfg["plano"]["data"])
     r.validade = _add_months(emissao, int(cfg["plano"].get("validade_meses", 12)))
     return r
+
+
+def _capacidade(cfg, r, base_dir):
+    """Capacidade nos raios máx./mín.: da tabela de carga digital (se houver) e/ou
+    informada no plano. Com as duas, vale a menor."""
+    import os
+
+    g, op = cfg["guindaste"], cfg["operacao"]
+    mem = r.memorial
+    L = float(g["comprimento_lanca_m"])
+    chaves = {"raio_max_m": "capacidade_raio_max_kg", "raio_min_m": "capacidade_raio_min_kg"}
+    por_raio = {k: [] for k in chaves}
+    fontes = []
+    if op.get("tabela_carga"):
+        from .tabela import TabelaCarga
+        path = op["tabela_carga"]
+        if not os.path.isabs(path):
+            path = os.path.join(base_dir, path)
+        t = TabelaCarga(path)
+        c = t.config(op.get("configuracao"))
+        r.tabela_carga, r.config_carga = t, c
+        # dados do guindaste não informados no plano vêm da tabela
+        g.setdefault("modelo", t.modelo)
+        if t.capacidade_nominal_t is not None:
+            g.setdefault("capacidade_nominal_t", t.capacidade_nominal_t)
+        if c.base_apoio_m:
+            g.setdefault("base_apoio_m", c.base_apoio_m)
+        if c.contrapeso_t is not None:
+            g.setdefault("contrapeso_t", c.contrapeso_t)
+        vistos = {}
+        for k in chaves:
+            R = float(op[k])
+            q = c.capacidade(L, R)
+            if q.capacidade_kg is None:
+                raise ValueError(f"Tabela de carga: {q.texto}")
+            por_raio[k].append(q.capacidade_kg)
+            if R not in vistos:
+                vistos[R] = q
+                mem.append(f"Capacidade (tabela) a {fmt(R, 2)} m = {fmt(q.capacidade_kg, 0)} kg — {q.texto}")
+        fontes.append(f"TABELA {t.modelo} [{c.id}]")
+        if t.situacao:
+            mem.append(f"Tabela de carga: {t.situacao}")
+        if c.base_apoio_m:
+            ok = all(abs(float(a) - float(b)) < 0.05 for a, b in zip(c.base_apoio_m, g["base_apoio_m"]))
+            r.checks.append(Check("Base de apoio = tabela",
+                                  f"{fmt(g['base_apoio_m'][0], 2)} x {fmt(g['base_apoio_m'][1], 2)} m",
+                                  f"{fmt(c.base_apoio_m[0], 2)} x {fmt(c.base_apoio_m[1], 2)} m", ok))
+        if c.contrapeso_t is not None:
+            ok = abs(float(c.contrapeso_t) - float(g["contrapeso_t"])) < 0.05
+            r.checks.append(Check("Contrapeso = tabela", fmt(g["contrapeso_t"], 1, "t"),
+                                  f"= {fmt(c.contrapeso_t, 1)} t", ok))
+    tem_manual = False
+    for k, km in chaves.items():
+        if op.get(km):
+            v = float(op[km])
+            tem_manual = True
+            if por_raio[k] and v > min(por_raio[k]) + 0.5:
+                mem.append(f"ATENÇÃO: capacidade informada a {fmt(float(op[k]), 2)} m ({fmt(v, 0)} kg) "
+                           f"maior que a da tabela — vale a da tabela")
+            por_raio[k].append(v)
+    if tem_manual:
+        fontes.append("INFORMADA")
+    if not all(por_raio.values()):
+        raise ValueError("informe operacao.tabela_carga ou capacidade_raio_max_kg e capacidade_raio_min_kg")
+    r.capacidade_raio_max = min(por_raio["raio_max_m"])
+    r.capacidade_raio_min = min(por_raio["raio_min_m"])
+    r.capacidade_raio = min(r.capacidade_raio_max, r.capacidade_raio_min)
+    r.fonte_capacidade = " + ".join(fontes)
+
+
+def _vento(cfg, r):
+    from .vento import CW_PADRAO, vento_admissivel
+
+    g, op, carga = cfg["guindaste"], cfg["operacao"], cfg["carga"]
+    mem = r.memorial
+    v_tab = g.get("vento_admissivel_ms")
+    if v_tab is None and getattr(r, "config_carga", None) is not None:
+        v_tab = r.config_carga.vento_max_ms
+    if v_tab is None:
+        raise ValueError("informe guindaste.vento_admissivel_ms (vento máximo da tabela de carga)")
+    r.vento_tabela = float(v_tab)
+    cv = carga.get("vento", {}) or {}
+    if cv.get("area_projetada_m2"):
+        r.area_projetada = float(cv["area_projetada_m2"])
+        origem_a = "informada"
+    else:
+        import numpy as np
+
+        from .modelo import carga_scene
+        from .vento import area_projetada
+        cena, _ = carga_scene(cfg, np.zeros(3), 0)
+        r.area_projetada, _ = area_projetada(cena)
+        origem_a = "calculada pela geometria (maior silhueta)"
+    if cv.get("cw"):
+        r.cw = float(cv["cw"])
+        origem_cw = "informado"
+    else:
+        r.cw = CW_PADRAO
+        origem_cw = "NÃO informado — adotado valor conservador"
+    m_h = r.peso_total / 1000
+    r.vento_admissivel, r.area_vento, r.razao_area = vento_admissivel(r.vento_tabela, r.area_projetada, r.cw, m_h)
+    mem.append(f"Vento: A_p = {fmt(r.area_projetada, 2)} m² ({origem_a}); c_w = {fmt(r.cw, 2)} ({origem_cw}); "
+               f"A_w = {fmt(r.area_vento, 2)} m²")
+    mem.append(f"A_w / m_H = {fmt(r.area_vento, 2)} / {fmt(m_h, 2)} t = {fmt(r.razao_area, 2)} m²/t "
+               f"(tabela admite até 1,2 m²/t)")
+    if r.razao_area > 1.2:
+        mem.append(f"v_adm = v_tab · √(1,2 · m_H / A_w) = {fmt(r.vento_tabela, 1)} · √(1,2 · {fmt(m_h, 2)} / "
+                   f"{fmt(r.area_vento, 2)}) = {fmt(r.vento_admissivel, 1)} m/s (rajada 3 s na ponta da lança)")
+    else:
+        mem.append(f"v_adm = v_tab = {fmt(r.vento_admissivel, 1)} m/s (rajada 3 s na ponta da lança)")
+    if op.get("vento_previsto_ms") is not None:
+        v = float(op["vento_previsto_ms"])
+        r.checks.append(Check("Vento previsto", fmt(v, 1, "m/s"), f"≤ {fmt(r.vento_admissivel, 1)} m/s",
+                              v <= r.vento_admissivel))

@@ -33,7 +33,6 @@
     "acessorio": "N/A",
     "moitao": {"peso_kg": 595, "capacidade_t": 55, "roldanas": 4},
     "cabo": {"capacidade_perna_kg": 5000, "passadas": 4},
-    "vento_admissivel_ms": 9.9,
     "geometria": {
       "chassi_x_tras": -4.3,
       "chassi_x_frente": 9.4,
@@ -48,8 +47,8 @@
   "operacao": {
     "raio_max_m": 11.0,
     "raio_min_m": 11.0,
-    "capacidade_raio_max_kg": 19000,
-    "capacidade_raio_min_kg": 19000,
+    "tabela_carga": "../guindastes/sany_stc800t5.json",
+    "configuracao": "CP15-B7.7x6.3",
     "angulo_lanca_graus": 63.3,
     "limite_utilizacao_pct": 80,
     "folga_min_moitao_m": 1.0
@@ -58,6 +57,7 @@
   "carga": {
     "descricao": "BRITADOR",
     "peso_kg": 13000,
+    "vento": {"area_projetada_m2": null, "cw": null},
     "geometria": [
       {"tipo": "caixa", "dim": [1.8, 2.0, 1.3], "pos": [0, 0, 0]},
       {"tipo": "cilindro", "eixo": "x", "diametro": 2.0, "comprimento": 2.0, "pos": [0, 0, 2.3],
