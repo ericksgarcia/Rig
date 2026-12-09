@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Margem por departamento ML</title>
+<meta name="claude:search" content="Ranking estimado da margem líquida de revenda em cada departamento do Mercado Livre, já descontando custo do produto, comissão, frete, imposto, anúncios, embalagem e devoluções. Cada linha mostra para onde vai cada real da venda em uma barra empilhada, o que se costuma revender e links de onde comprar. As premissas são editáveis, como em uma calculadora de precificação.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a pricing audit for a reseller, dense and exact
+   IDEA an audit report that itemises where each R$100 of a sale goes, like a receipt split by line
+   PICTURE stacked horizontal bars per department, product cost to profit, sorted by net margin
+   COLOUR white, ink #101418, slate greys for costs, warm yellow #ffd84a only for profit
+   TYPE Manrope 800 for titles and figures, Manrope for text
+   LAYOUT finding + key figures on top, the ranked bars full width, then controls, sourcing and notes; stacks on phone */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#101418);--ink:light-dark(#101418,#eef0f2);--mute:light-dark(#5b6470,#9aa3ad);--line:light-dark(#e3e6ea,#2a3038);--soft:light-dark(#f4f5f7,#181d23);--c1:light-dark(#3d4651,#c3cad2);--c2:light-dark(#7d8792,#8d97a2);--c3:light-dark(#aab2bb,#5f6973);--c4:light-dark(#d0d5da,#414a54);--y:#ffd84a;--neg:light-dark(#c8102e,#ff6b6b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,3.5vw,52px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(30px,4.4vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0 0 14px;font-weight:800;text-wrap:balance;max-width:22ch}
+h2{font-size:26px;line-height:1.1;letter-spacing:-.01em;margin:0 0 10px;font-weight:800}
+p{margin:0 0 12px;max-width:70ch}
+a{color:inherit;text-decoration-thickness:1px;text-underline-offset:3px}
+.lead{color:var(--mute);font-size:17px}
+.top{border-top:6px solid var(--ink)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(12em,1fr));gap:12px;margin:22px 0 4px}
+.kpi{padding:14px 16px;border:1px solid var(--line);border-radius:6px}
+.kpi b{display:block;font-size:clamp(26px,3vw,34px);font-weight:800;line-height:1.1;white-space:nowrap}
+.kpi.hi{background:var(--y);color:#101418;border-color:var(--y)}
+.kpi span{font-size:14px;color:inherit;opacity:.8}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mute);margin:18px 0 10px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.rows{border-top:1px solid var(--line)}
+.row{border-bottom:1px solid var(--line)}
+.row>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:minmax(9em,15em) minmax(0,1fr) 5.5em;gap:12px;align-items:center;padding:9px 4px;min-height:44px}
+.row>summary::-webkit-details-marker{display:none}
+.row>summary:hover{background:var(--soft)}
+.row>summary:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.nm{font-weight:600;font-size:15px;line-height:1.25}
+.nm small{display:block;color:var(--mute);font-weight:400;font-size:13px}
+.bar{display:flex;height:22px;border-radius:3px;overflow:hidden;background:var(--soft)}
+.bar span{height:100%}
+.mg{text-align:right;font-weight:800;font-size:18px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.mg.neg{color:var(--neg)}
+.det{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;padding:6px 4px 20px}
+.det h3{font-size:15px;margin:6px 0 6px}
+.det ul{margin:0;padding-left:18px}
+.det li{margin:2px 0}
+.ins{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+label{font-size:13px;color:var(--mute);display:block}
+input[type=number]{width:100%;font:16px Manrope,sans-serif;padding:8px 9px;border:1px solid var(--c3);border-radius:4px;background:var(--bg);color:var(--ink);min-height:44px}
+input:focus-visible,button:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
+.rc{font-size:14px;margin-top:10px;display:grid;grid-template-columns:1fr auto;gap:2px 16px;max-width:26em}
+.rc span:nth-child(even){text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rc .t{font-weight:800;border-top:1px solid var(--ink);padding-top:4px;margin-top:2px}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:12px;padding:16px;background:var(--soft);border-radius:6px;margin:16px 0 6px}
+.ctl .tg{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--ink);min-height:44px;align-self:end}
+.ctl .tg input{width:20px;height:20px}
+button{font:600 15px Manrope,sans-serif;min-height:44px;padding:0 16px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);border-radius:4px;cursor:pointer;align-self:end}
+button:hover{background:var(--soft)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(18em,1fr));gap:24px}
+.cols ul{padding-left:18px;margin:0}
+.cols li{margin:4px 0}
+.note{font-size:14px;color:var(--mute)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600}
+@media(max-width:700px){.row>summary{grid-template-columns:minmax(0,1fr) 4.5em;grid-template-areas:"n m" "b b";gap:6px 10px}.nm{grid-area:n}.bar{grid-area:b}.mg{grid-area:m}.det{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mute)}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<section class="band top"><div class="wrap">
+<h1>Produtos leves abaixo de R$ 79 dão a maior margem de revenda no Mercado Livre</h1>
+<p class="lead">Margem líquida estimada por departamento, depois de produto, comissão, frete, imposto, anúncios, embalagem e devoluções. Acima de R$ 79 o vendedor paga o frete grátis, e isso derruba a margem de itens pesados e de ticket médio. Clique em um departamento para ver o que se revende, onde comprar e editar as premissas.</p>
+<div class="kpis" id="kpis"></div>
+<div class="ctl">
+ <div><label for="g-tax">Imposto sobre venda (%)</label><input type="number" id="g-tax" value="6" step="0.5" min="0"></div>
+ <div><label for="g-pack">Embalagem por pedido (R$)</label><input type="number" id="g-pack" value="1.5" step="0.5" min="0"></div>
+ <div><label for="g-ship">Ajuste do frete (×)</label><input type="number" id="g-ship" value="1" step="0.1" min="0"></div>
+ <label class="tg"><input type="checkbox" id="g-prem"> Anúncio Premium (+5 p.p.)</label>
+ <button id="reset" type="button">Restaurar premissas</button>
+</div>
+<div class="legend" id="legend"></div>
+<div class="rows" id="rows"></div>
+<p class="note" style="margin-top:12px">Estimativas de dezembro de 2026 para um vendedor no Simples Nacional, reputação verde, envio por Coleta ou Full e anúncio Clássico. Custo de compra, frete e devolução são médias típicas que montei a partir de preços de fornecedores e anúncios comuns, não dados oficiais do Mercado Livre. Confira no simulador de custos da sua conta antes de comprar estoque.</p>
+</div></section>
+
+<section class="band" style="background:var(--soft)"><div class="wrap">
+<h2>Onde os revendedores compram</h2>
+<p>Quase todo o volume vem de quatro fontes. Os links de polos físicos abrem a busca no mapa.</p>
+<div class="cols">
+ <div><h3>Importação da China</h3><ul>
+  <li><a href="https://www.1688.com">1688.com</a>: preço de fábrica, em chinês, precisa de agente ou redirecionador</li>
+  <li><a href="https://www.alibaba.com">Alibaba.com</a>: fábricas com pedido mínimo, inglês, aceita marca própria</li>
+  <li><a href="https://pt.aliexpress.com">AliExpress</a>: para testar produto em pequena quantidade</li>
+  <li><a href="https://www.made-in-china.com">Made-in-China.com</a>: alternativa ao Alibaba</li>
+ </ul></div>
+ <div><h3>Polos atacadistas de São Paulo</h3><ul>
+  <li><a href="https://shoppingkorai.com.br/">Diretório 25 de Março</a>: mais de 700 lojas com WhatsApp</li>
+  <li><a href="https://tray.com.br/escola/fornecedores-25-de-marco/">Lista de fornecedores da 25 de Março</a> (Tray)</li>
+  <li><a href="https://www.google.com/maps/search/atacado+Br%C3%A1s+S%C3%A3o+Paulo">Brás</a> e <a href="https://www.google.com/maps/search/atacado+Bom+Retiro+S%C3%A3o+Paulo">Bom Retiro</a>: moda</li>
+  <li><a href="https://www.lojassantaifigenia.com.br/">Santa Ifigênia</a>: eletrônicos e <a href="https://www.santaifigeniasp.com.br/ferramentas">ferramentas</a></li>
+ </ul></div>
+ <div><h3>Distribuidores nacionais</h3><ul>
+  <li><a href="https://www.aldo.com.br">Aldo</a> e <a href="https://www.oderco.com.br">Oderço</a>: informática e eletrônicos (B2B, pede CNPJ)</li>
+  <li><a href="https://www.dpk.com.br">DPK</a>: autopeças</li>
+  <li><a href="https://www.lojadomecanico.com.br">Loja do Mecânico</a>: ferramentas</li>
+  <li><a href="https://www.ikesaki.com.br">Ikesaki</a>: cosméticos profissionais</li>
+  <li><a href="https://www.atacadao.com.br">Atacadão</a> e <a href="https://www.assai.com.br">Assaí</a>: alimentos e higiene</li>
+ </ul></div>
+ <div><h3>Arbitragem e garimpo</h3><ul>
+  <li>Promoções de outros marketplaces revendidas no ML (games, eletro): margem fina</li>
+  <li><a href="https://www.estantevirtual.com.br">Estante Virtual</a> e sebos: livros usados e esgotados</li>
+  <li><a href="https://www.ligapokemon.com.br">Liga Pokémon</a>: cartas e produtos selados</li>
+  <li>Para escolher produto: <a href="https://www.mercadolivre.com.br/mais-vendidos">mais vendidos</a> e <a href="https://tendencias.mercadolivre.com.br/">tendências</a> do próprio ML</li>
+ </ul></div>
+</div>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>Premissas de custo usadas</h2>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Item</th><th>Valor usado</th><th>Por quê</th></tr></thead>
+<tbody>
+<tr><td>Comissão Clássico</td><td>11% a 14% por categoria</td><td>Faixa citada pelas tabelas de 2026; Premium fica entre 15% e 19%</td></tr>
+<tr><td>Abaixo de R$ 79</td><td>R$ 5 a R$ 7 por pedido</td><td>Desde março de 2026 a taxa fixa de R$ 6,25 a R$ 6,75 virou custo de envio por peso em Coleta, Agência e Full; segue fixa no Flex e envio próprio</td></tr>
+<tr><td>A partir de R$ 79</td><td>R$ 20 a R$ 45 de frete</td><td>Frete grátis obrigatório, pago pelo vendedor, com desconto por reputação; cresce com peso e volume</td></tr>
+<tr><td>Imposto</td><td>6% da venda</td><td>Simples Nacional, Anexo I, segunda faixa; o MEI paga DAS fixo, mas só até R$ 81 mil por ano</td></tr>
+<tr><td>Anúncios</td><td>2% a 8% da venda</td><td>Mais alto em categorias disputadas como celular, moda e beleza</td></tr>
+<tr><td>Devolução</td><td>2% a 10% dos pedidos</td><td>Cada devolução custa o frete de volta mais cerca de 35% do produto perdido; moda tem a maior taxa por causa do tamanho</td></tr>
+<tr><td>Fora da conta</td><td>Armazenagem Full, aluguel, pró-labore, contador</td><td>Custos fixos do negócio; a margem acima é por pedido</td></tr>
+</tbody></table></div>
+<h3 style="margin-top:24px">O que a conta mostra</h3>
+<ul class="note" style="color:var(--ink);font-size:16px">
+ <li>Ficar abaixo de R$ 79 vale mais que a comissão: um item de R$ 78,90 paga cerca de R$ 6 de envio, enquanto um de R$ 79 paga R$ 20 ou mais. Vender kits de 2 ou 3 unidades só compensa se o lucro extra cobrir o frete.</li>
+ <li>Semijoias, acessórios de celular, artigos de festa, pet e utilidades domésticas são leves, baratos na origem e cabem nessa faixa.</li>
+ <li>Eletrodomésticos, games e alimentos chegam a margem negativa em revenda simples: o produto custa caro em relação ao preço final e o frete é pesado. Só funcionam com custo de distribuidor ou marca própria.</li>
+ <li>Beleza, saúde, alimentos, brinquedos e eletrônicos com rádio exigem registro na Anvisa, selo do Inmetro ou homologação da Anatel. Sem isso o anúncio pode ser removido.</li>
+ <li>Fontes das tarifas: <a href="https://www.koncili.com/blog/categorias-do-mercado-livre/">Koncili</a>, <a href="https://www.precificacanal.com.br/taxas/mercado-livre/">Precificação Canal</a>, <a href="https://lucroon.com.br/blog/tarifas-mercado-livre">Lucroon</a>, <a href="https://blog.tecnospeed.com.br/tarifas-do-mercado-livre/">Tecnospeed</a>, <a href="https://www.vendai.digital/guia/taxas-mercado-livre">Vendai</a>, <a href="https://cargoos.com.br/blog/margem-de-lucro-mercado-livre">Cargoos</a>.</li>
+</ul>
+</div></section>
+
+<script>
+{
+const L=(u,t)=>[u,t];
+const M=q=>'https://www.google.com/maps/search/'+encodeURIComponent(q);
+const S={ali:L('https://www.alibaba.com','Alibaba'),c16:L('https://www.1688.com','1688'),ae:L('https://pt.aliexpress.com','AliExpress'),k25:L('https://shoppingkorai.com.br/','25 de Março'),si:L('https://www.lojassantaifigenia.com.br/','Santa Ifigênia'),bras:L(M('atacado Brás São Paulo'),'Brás'),br:L(M('atacado Bom Retiro São Paulo'),'Bom Retiro'),aldo:L('https://www.aldo.com.br','Aldo'),od:L('https://www.oderco.com.br','Oderço'),dpk:L('https://www.dpk.com.br','DPK'),ldm:L('https://www.lojadomecanico.com.br','Loja do Mecânico'),ik:L('https://www.ikesaki.com.br','Ikesaki'),atc:L('https://www.atacadao.com.br','Atacadão'),as:L('https://www.assai.com.br','Assaí'),ev:L('https://www.estantevirtual.com.br','Estante Virtual'),lp:L('https://www.ligapokemon.com.br','Liga Pokémon'),lim:L(M('semijoias atacado Limeira SP'),'Limeira (semijoias)'),r44:L(M('Região da 44 Goiânia atacado'),'Rua 44, Goiânia'),sc:L(M('Moda Center Santa Cruz do Capibaribe'),'Moda Center Santa Cruz'),mml:L('https://lista.mercadolivre.com.br/fornecedores-de-cosmeticos-atacado','Atacado no próprio ML')};
+// nome, ticket R$, custo % do preço, comissão %, frete R$, devolução %, ads %, exemplos, fontes
+const BASE=[
+["Joias e Relógios",69,25,13,5,4,6,"Semijoias folheadas, prata 925, relógios importados",["lim","k25","c16"]],
+["Celulares e Telefones",39,25,12,5,6,8,"Capinhas, películas, cabos, carregadores, suportes",["k25","si","c16"]],
+["Festas e Lembrancinhas",45,30,12,6,2,4,"Balões, kits de decoração, topos de bolo, descartáveis temáticos",["k25","c16"]],
+["Animais (Pet Shop)",75,35,12.5,7,3,5,"Coleiras, comedouros, brinquedos, roupinhas, tapetes higiênicos",["c16","ae","atc"]],
+["Livros, Revistas e Comics",49,35,12,6,2,2,"Livros usados e esgotados, mangás, box de coleção",["ev"]],
+["Casa, Móveis e Decoração",69,35,12,7,3,6,"Organizadores, potes herméticos, acessórios de airfryer, luminárias LED",["c16","k25","ali"]],
+["Arte, Papelaria e Armarinho",49,38,12,6,2,4,"Canetas, cadernos, adesivos, aviamentos, materiais de artesanato",["k25","c16"]],
+["Beleza e Cuidado Pessoal",59,40,13,6,2,6,"Maquiagem, skincare, acessórios de cabelo, pincéis",["ik","mml","k25"]],
+["Música, Filmes e Seriados",59,50,12,6,2,2,"Discos de vinil, CDs e DVDs de coleção",["ev"]],
+["Acessórios para Veículos",89,35,12,22,4,5,"Lâmpadas LED, capas de banco, tapetes, centrais multimídia",["c16","dpk","ali"]],
+["Câmeras e Acessórios",129,45,12,20,5,5,"Tripés, ring lights, microfones de lapela, cartões",["c16","si"]],
+["Ferramentas",149,45,12,28,3,4,"Jogos de chaves, parafusadeiras, multímetros, trenas a laser",["ldm","si","c16"]],
+["Calçados, Roupas e Bolsas",89,35,14,20,10,7,"Moda feminina, fitness, bolsas, tênis",["bras","br","r44","sc"]],
+["Eletrônicos, Áudio e Vídeo",99,40,13,22,7,7,"Fones bluetooth, caixas de som, smartwatches",["c16","si","od"]],
+["Esportes e Fitness",89,35,14,26,4,5,"Elásticos, garrafas, roupas de treino, acessórios de bike",["c16","bras"]],
+["Brinquedos e Hobbies",89,40,12,24,3,5,"Blocos de montar, pelúcias, carrinhos de controle remoto",["k25","c16"]],
+["Instrumentos Musicais",149,50,12,28,3,4,"Cabos, pedais, encordoamentos, ukuleles",["c16","ali"]],
+["Bebês",89,40,12,24,4,5,"Bodies, mordedores, organizadores, babás eletrônicas",["bras","c16"]],
+["Antiguidades e Coleções",129,55,12,20,2,3,"Cartas Pokémon e Magic, action figures, moedas",["lp","ae"]],
+["Informática",129,55,11,22,5,5,"Mouses, teclados, SSDs, hubs USB",["aldo","od","si"]],
+["Saúde",99,50,12,22,2,6,"Suplementos, massageadores, medidores de pressão",["atc","c16"]],
+["Indústria e Comércio",89,50,12,25,2,3,"Embalagens, EPIs, etiquetas, balanças",["c16","atc"]],
+["Construção",119,55,12,30,3,4,"Torneiras, chuveiros, fitas LED, fechaduras",["ldm","c16"]],
+["Agro",149,60,11,35,2,3,"Pulverizadores, mangueiras, telas, sementes",["ldm"]],
+["Games",249,78,11,25,3,3,"Controles, jogos físicos, consoles em promoção",["od","si"]],
+["Eletrodomésticos",299,72,11,45,4,4,"Airfryers, liquidificadores, aspiradores",["od","atc"]],
+["Alimentos e Bebidas",79,65,12,22,2,3,"Cafés especiais, chocolates, bebidas importadas",["atc","as"]]];
+const KEYS=['tk','cu','co','fr','dv','ad'];
+let D;
+const fresh=()=>BASE.map(r=>({n:r[0],tk:r[1],cu:r[2],co:r[3],fr:r[4],dv:r[5],ad:r[6],ex:r[7],src:r[8]}));
+try{const s=JSON.parse(localStorage.getItem('mlmargem.v1'));D=fresh();if(s)D.forEach(d=>{if(s[d.n])KEYS.forEach(k=>{if(typeof s[d.n][k]==='number')d[k]=s[d.n][k]})})}catch(e){D=fresh()}
+const save=()=>{try{const o={};D.forEach(d=>{o[d.n]={};KEYS.forEach(k=>o[d.n][k]=d[k])});localStorage.setItem('mlmargem.v1',JSON.stringify(o))}catch(e){}};
+const $=id=>document.getElementById(id);
+const num=id=>{const v=parseFloat($(id).value);return isFinite(v)?v:0};
+const brl=v=>(v<0?'−':'')+'R$ '+Math.abs(v).toFixed(2).replace('.',',');
+const pct=v=>(v<0?'−':'')+Math.abs(v).toFixed(1).replace('.',',')+'%';
+const SEG=[['Produto','var(--c1)'],['Comissão ML','var(--c2)'],['Frete e envio','var(--c3)'],['Imposto, anúncios, embalagem e devolução','var(--c4)'],['Lucro','var(--y)']];
+$('legend').innerHTML=SEG.map(s=>`<span><i style="background:${s[1]}"></i>${s[0]}</span>`).join('');
+function calc(d){
+ const tax=num('g-tax'),pk=num('g-pack'),sf=num('g-ship'),pr=$('g-prem').checked?5:0;
+ const P=d.tk||0,C=P*d.cu/100,K=P*(d.co+pr)/100,F=d.fr*sf,dev=d.dv/100*(F+.35*C),T=P*tax/100,A=P*d.ad/100;
+ const o=T+A+pk+dev,lu=P-C-K-F-o;
+ return{P,C,K,F,T,A,pk,dev,o,lu,m:P?lu/P*100:0};
+}
+function render(){
+ const open=new Set([...document.querySelectorAll('.row[open]')].map(e=>e.dataset.n));
+ const R=D.map(d=>({d,c:calc(d)})).sort((a,b)=>b.c.m-a.c.m);
+ const pos=R.filter(r=>r.c.m>0).length,best=R[0],light=R.filter(r=>r.c.P<79),lm=light.reduce((s,r)=>s+r.c.m,0)/(light.length||1),heavy=R.filter(r=>r.c.P>=79),hm=heavy.reduce((s,r)=>s+r.c.m,0)/(heavy.length||1);
+ $('kpis').innerHTML=`<div class="kpi hi"><b>${pct(best.c.m)}</b><span>maior margem: ${best.d.n}</span></div><div class="kpi"><b>${pct(lm)}</b><span>média dos departamentos com ticket abaixo de R$ 79</span></div><div class="kpi"><b>${pct(hm)}</b><span>média com ticket de R$ 79 ou mais</span></div><div class="kpi"><b>${pos} de ${R.length}</b><span>departamentos com margem positiva</span></div>`;
+ $('rows').innerHTML=R.map(({d,c},i)=>{
+  const P=c.P||1,w=v=>Math.max(0,v/P*100);
+  let parts=[c.C,c.K,c.F,c.o,Math.max(0,c.lu)];
+  const tot=parts.reduce((a,b)=>a+b,0)||1,sc=c.lu<0?100/(tot/P*100):1;
+  const bar=parts.map((v,j)=>`<span style="width:${(w(v)*sc).toFixed(2)}%;background:${SEG[j][1]}" title="${SEG[j][0]}: ${brl(v)}"></span>`).join('');
+  const src=d.src.map(k=>`<li><a href="${S[k][0]}">${S[k][1]}</a></li>`).join('');
+  const inp=[['tk','Ticket médio (R$)',1],['cu','Custo do produto (% do preço)',1],['co','Comissão Clássico (%)',.5],['fr','Frete e envio (R$)',1],['dv','Devoluções (% dos pedidos)',1],['ad','Anúncios (% da venda)',1]].map(([k,l,s])=>`<div><label for="i${i}${k}">${l}</label><input type="number" id="i${i}${k}" data-n="${d.n}" data-k="${k}" value="${d[k]}" step="${s}" min="0"></div>`).join('');
+  return `<details class="row" data-n="${d.n}"${open.has(d.n)?' open':''}><summary><span class="nm">${d.n}<small>ticket ${brl(c.P)} · lucro ${brl(c.lu)} por venda</small></span><span class="bar">${bar}</span><span class="mg${c.m<0?' neg':''}">${pct(c.m)}</span></summary>
+  <div class="det"><div><h3>O que se revende</h3><p>${d.ex}</p><h3>Onde comprar</h3><ul>${src}</ul>
+  <div class="rc"><span>Preço de venda</span><span>${brl(c.P)}</span><span>Produto</span><span>${brl(-c.C)}</span><span>Comissão</span><span>${brl(-c.K)}</span><span>Frete e envio</span><span>${brl(-c.F)}</span><span>Imposto</span><span>${brl(-c.T)}</span><span>Anúncios</span><span>${brl(-c.A)}</span><span>Embalagem</span><span>${brl(-c.pk)}</span><span>Devoluções</span><span>${brl(-c.dev)}</span><span class="t">Lucro por venda</span><span class="t">${brl(c.lu)}</span></div></div>
+  <div><h3>Premissas deste departamento</h3><div class="ins">${inp}</div></div></div></details>`;
+ }).join('');
+}
+$('rows').addEventListener('change',e=>{const t=e.target;if(!t.dataset.k)return;const d=D.find(x=>x.n===t.dataset.n);const v=parseFloat(t.value);if(d&&isFinite(v)){d[t.dataset.k]=v;save();const id=t.id;render();const f=$(id);if(f)f.focus()}});
+['g-tax','g-pack','g-ship','g-prem'].forEach(id=>$(id).addEventListener('input',render));
+$('reset').addEventListener('click',()=>{D=fresh();try{localStorage.removeItem('mlmargem.v1')}catch(e){}$('g-tax').value=6;$('g-pack').value=1.5;$('g-ship').value=1;$('g-prem').checked=false;render()});
+render();
+}
+</script>
+</body>
+</html>
